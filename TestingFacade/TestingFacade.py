@@ -21,11 +21,13 @@ from selenium.common.exceptions import NoSuchElementException, WebDriverExceptio
 from DataStore import dataStore
 from IS0404AutoTest import IS0404tests
 from IS0503AutoTest import IS0503tests
+from IS1302AutoTest import IS1302tests
 from BCP0070302AutoTest import BCP0070302tests
 import Config as CONFIG
 
 TEST_CLASSES = {'IS0404Test': IS0404tests,
                 'IS0503Test': IS0503tests,
+                'IS1302Test': IS1302tests,
                 'BCP0070302Test': BCP0070302tests}
 
 TEST_CLASS = None

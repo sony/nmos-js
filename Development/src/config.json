@@ -20,6 +20,8 @@
     "IS-12 Browser": {
         "value": ""
     },
+    "SDPoker": {
+    },
     "RQL": {
         "value": true,
         "disabled": false

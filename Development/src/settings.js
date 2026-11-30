@@ -17,6 +17,8 @@ export const CLIENT_ID = 'Client ID';
 
 export const IS12_BROWSER = 'IS-12 Browser';
 
+export const SDPOKER = 'SDPoker';
+
 export const BRIDGE_API = 'NMOS Bridge API';
 export const BRIDGE_MODE = 'NMOS Bridge Mode';
 // NMOS Bridge modes
@@ -52,6 +54,13 @@ const defaultUrl = api => {
             return baseUrl + '/.well-known/oauth-authorization-server';
         case IS12_BROWSER:
             return get(CONFIG, `${IS12_BROWSER}.value`) || '';
+        case SDPOKER:
+            // An empty value removes the Validate button
+            return get(
+                CONFIG,
+                `${SDPOKER}.value`,
+                'https://amwa-tv.github.io/sdpoker/'
+            );
         default:
             // not expected to be used
             return '';
@@ -101,6 +110,21 @@ export const buildIs12BrowserLaunchUrl = (ncpWebSocketHref, deviceLabel) => {
         params.set('label', deviceLabel);
     }
     return `${base}/?${params.toString()}`;
+};
+
+export const sdpokerUrl = () => apiUrl(SDPOKER);
+
+// The SDPoker setting may be relative to nmos-js
+export const buildSdpokerLaunchUrl = transportFileUrl => {
+    const base = sdpokerUrl();
+    if (!base) return null;
+    try {
+        const url = new URL(base, window.location.href);
+        url.searchParams.set('url', transportFileUrl);
+        return url.toString();
+    } catch (e) {
+        return null;
+    }
 };
 
 // single value, not per-API, right now
@@ -208,6 +232,7 @@ const useSettings = () => {
         [CLIENT_ID]: authClientId(),
         [AUTH_API]: apiUrl(AUTH_API),
         [IS12_BROWSER]: apiUrl(IS12_BROWSER),
+        [SDPOKER]: apiUrl(SDPOKER),
     });
 
     const isEffective = name => !hiddenSetting(name) && !disabledSetting(name);
@@ -228,6 +253,7 @@ const useSettings = () => {
         if (isEffective(AUTH_API)) setApiUrl(AUTH_API, values[AUTH_API]);
         if (isEffective(IS12_BROWSER))
             setApiUrl(IS12_BROWSER, values[IS12_BROWSER]);
+        if (isEffective(SDPOKER)) setApiUrl(SDPOKER, values[SDPOKER]);
     }, [values]);
 
     return [values, setValues];

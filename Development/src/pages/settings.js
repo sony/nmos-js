@@ -33,6 +33,7 @@ import {
     LOGGING_API,
     PAGING_LIMIT,
     QUERY_API,
+    SDPOKER,
     USE_AUTH,
     USE_RQL,
     disabledSetting,
@@ -394,6 +395,19 @@ const Settings = () => {
                                         onFocus={selectOnFocus}
                                         disabled={disabledSetting(IS12_BROWSER)}
                                         helperText="Base URL of the IS-12 Device Model Browser application"
+                                    />
+                                </StyledListItem>
+                            )}
+                            {!hiddenSetting(SDPOKER) && (
+                                <StyledListItem>
+                                    <StyledTextField
+                                        label="SDPoker"
+                                        variant="filled"
+                                        value={values[SDPOKER]}
+                                        onChange={handleTextChange(SDPOKER)}
+                                        onFocus={selectOnFocus}
+                                        disabled={disabledSetting(SDPOKER)}
+                                        helperText="Base URL of the SDPoker application, which checks Sender SDP files"
                                     />
                                 </StyledListItem>
                             )}

@@ -10,6 +10,7 @@ import NodeIcon from './Node';
 import ReceiverIcon from './Receiver';
 import RegistryIcon from './Registry';
 import RegistryLogsIcon from './RegistryLogs';
+import RuleIcon from './Rule';
 import SenderIcon from './Sender';
 import SourceIcon from './Source';
 import StageIcon from './Stage';
@@ -32,6 +33,7 @@ export {
     ReceiverIcon,
     RegistryIcon,
     RegistryLogsIcon,
+    RuleIcon,
     SenderIcon,
     SourceIcon,
     StageIcon,

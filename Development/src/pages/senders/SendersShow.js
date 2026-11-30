@@ -350,7 +350,7 @@ const ShowTransportFileTab = ({ record }) => {
                             <ContentCopyIcon fontSize="small" />
                         </IconButton>
                         <pre style={{ fontFamily: 'inherit' }}>
-                            <Typography>
+                            <Typography style={{ fontFamily: 'monospace' }}>
                                 {get(record, '$transportfile')}
                             </Typography>
                         </pre>

@@ -34,7 +34,9 @@ const TransportFileViewer = ({ endpoint, ...props }) => {
                         <ContentCopyIcon fontSize="small" />
                     </IconButton>
                     <pre style={{ fontFamily: 'inherit' }}>
-                        <Typography>{data}</Typography>
+                        <Typography style={{ fontFamily: 'monospace' }}>
+                            {data}
+                        </Typography>
                     </pre>
                 </CardContent>
             </Card>

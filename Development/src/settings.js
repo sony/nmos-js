@@ -35,7 +35,7 @@ export const concatUrl = (url, path) => {
     );
 };
 
-const defaultUrl = api => {
+export const defaultUrl = api => {
     const configUrl = get(CONFIG, `${api}.value`);
     if (configUrl) {
         return configUrl;
@@ -72,6 +72,13 @@ export const apiUrl = api => {
         return defaultUrl(api);
     }
     return window.localStorage.getItem(api) || defaultUrl(api);
+};
+// The Settings page shows the default of an unchanged setting in its helper text
+const changedApiUrl = api => {
+    if (disabledSetting(api)) {
+        return defaultUrl(api);
+    }
+    return window.localStorage.getItem(api) || '';
 };
 // deprecated, see useSettingsContext()
 export const setApiUrl = (api, url) => {
@@ -221,18 +228,18 @@ export const useJSONSetting = (name, defaultValue = {}) => {
 
 const useSettings = () => {
     const [values, setValues] = useState({
-        [QUERY_API]: apiUrl(QUERY_API),
-        [LOGGING_API]: apiUrl(LOGGING_API),
-        [DNSSD_API]: apiUrl(DNSSD_API),
+        [QUERY_API]: changedApiUrl(QUERY_API),
+        [LOGGING_API]: changedApiUrl(LOGGING_API),
+        [DNSSD_API]: changedApiUrl(DNSSD_API),
         [PAGING_LIMIT]: apiPagingLimit(QUERY_API),
         [USE_RQL]: apiUsingRql(QUERY_API),
         [FRIENDLY_PARAMETERS]: getJSONSetting(FRIENDLY_PARAMETERS, false),
         [BRIDGE_MODE]: bridgeMode(),
-        [BRIDGE_API]: apiUrl(BRIDGE_API),
+        [BRIDGE_API]: changedApiUrl(BRIDGE_API),
         [CLIENT_ID]: authClientId(),
-        [AUTH_API]: apiUrl(AUTH_API),
-        [IS12_BROWSER]: apiUrl(IS12_BROWSER),
-        [SDPOKER]: apiUrl(SDPOKER),
+        [AUTH_API]: changedApiUrl(AUTH_API),
+        [IS12_BROWSER]: changedApiUrl(IS12_BROWSER),
+        [SDPOKER]: changedApiUrl(SDPOKER),
     });
 
     const isEffective = name => !hiddenSetting(name) && !disabledSetting(name);

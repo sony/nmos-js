@@ -36,6 +36,7 @@ import {
     SDPOKER,
     USE_AUTH,
     USE_RQL,
+    defaultUrl,
     disabledSetting,
     hiddenSetting,
     useAuthContext,
@@ -108,6 +109,18 @@ const pagingLimits = [
 
 const selectOnFocus = event => event.target.select();
 
+const withDefault = (text, name) => {
+    const url = defaultUrl(name);
+    if (!url || disabledSetting(name)) return text;
+    return (
+        <>
+            {text}
+            <br />
+            Default: {url}
+        </>
+    );
+};
+
 const BASIC = 'basic';
 const ADVANCED = 'advanced';
 
@@ -174,7 +187,10 @@ const Settings = () => {
                                         onChange={handleTextChange(QUERY_API)}
                                         onFocus={selectOnFocus}
                                         disabled={disabledSetting(QUERY_API)}
-                                        helperText="Used to show the registered Nodes and their sub-resources"
+                                        helperText={withDefault(
+                                            'Used to show the registered Nodes and their sub-resources',
+                                            QUERY_API
+                                        )}
                                         name="queryapi"
                                     />
                                 </StyledListItem>
@@ -188,7 +204,10 @@ const Settings = () => {
                                         onChange={handleTextChange(LOGGING_API)}
                                         onFocus={selectOnFocus}
                                         disabled={disabledSetting(LOGGING_API)}
-                                        helperText="Used to show registry Logs"
+                                        helperText={withDefault(
+                                            'Used to show registry Logs',
+                                            LOGGING_API
+                                        )}
                                     />
                                 </StyledListItem>
                             )}
@@ -201,7 +220,10 @@ const Settings = () => {
                                         onChange={handleTextChange(DNSSD_API)}
                                         onFocus={selectOnFocus}
                                         disabled={disabledSetting(DNSSD_API)}
-                                        helperText="Used to show alternative Query APIs"
+                                        helperText={withDefault(
+                                            'Used to show alternative Query APIs',
+                                            DNSSD_API
+                                        )}
                                     />
                                 </StyledListItem>
                             )}
@@ -342,7 +364,10 @@ const Settings = () => {
                                             !useAuth ||
                                             disabledSetting(AUTH_API)
                                         }
-                                        helperText="Authentication Server's well known endpoint"
+                                        helperText={withDefault(
+                                            "Authentication Server's well known endpoint",
+                                            AUTH_API
+                                        )}
                                     />
                                 </StyledListItem>
                             )}
@@ -378,7 +403,10 @@ const Settings = () => {
                                         onChange={handleTextChange(BRIDGE_API)}
                                         onFocus={selectOnFocus}
                                         disabled={disabledSetting(BRIDGE_API)}
-                                        helperText="Base URL for proxied Device Control API requests"
+                                        helperText={withDefault(
+                                            'Base URL for proxied Device Control API requests',
+                                            BRIDGE_API
+                                        )}
                                     />
                                 </StyledListItem>
                             )}
@@ -394,7 +422,10 @@ const Settings = () => {
                                         )}
                                         onFocus={selectOnFocus}
                                         disabled={disabledSetting(IS12_BROWSER)}
-                                        helperText="Base URL of the IS-12 Device Model Browser application"
+                                        helperText={withDefault(
+                                            'Base URL of the IS-12 Device Model Browser application',
+                                            IS12_BROWSER
+                                        )}
                                     />
                                 </StyledListItem>
                             )}
@@ -407,7 +438,10 @@ const Settings = () => {
                                         onChange={handleTextChange(SDPOKER)}
                                         onFocus={selectOnFocus}
                                         disabled={disabledSetting(SDPOKER)}
-                                        helperText="Base URL of the SDPoker application, which checks Sender SDP files"
+                                        helperText={withDefault(
+                                            'Base URL of the SDPoker application, which checks Sender SDP files',
+                                            SDPOKER
+                                        )}
                                     />
                                 </StyledListItem>
                             )}

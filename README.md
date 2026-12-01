@@ -73,6 +73,7 @@ The implementation is designed to be extended. Development is ongoing, following
 
 Recent activity on the project (newest first):
 
+- Validate a Sender's SDP file with [SDPoker](https://github.com/AMWA-TV/sdpoker) from its Transport File tab.
 - IS-08 Channel Mapping: edit the Active Map and post immediate or scheduled activations.
 - Added the optional NMOS Bridge (formerly Connection API Bridge).
 - Launch IS-12 Device Model browser client from within nmos-js Device summary tab.

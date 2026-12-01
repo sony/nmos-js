@@ -17,6 +17,8 @@ export const CLIENT_ID = 'Client ID';
 
 export const IS12_BROWSER = 'IS-12 Browser';
 
+export const SDPOKER = 'SDPoker';
+
 export const BRIDGE_API = 'NMOS Bridge API';
 export const BRIDGE_MODE = 'NMOS Bridge Mode';
 // NMOS Bridge modes
@@ -33,7 +35,7 @@ export const concatUrl = (url, path) => {
     );
 };
 
-const defaultUrl = api => {
+export const defaultUrl = api => {
     const configUrl = get(CONFIG, `${api}.value`);
     if (configUrl) {
         return configUrl;
@@ -52,6 +54,13 @@ const defaultUrl = api => {
             return baseUrl + '/.well-known/oauth-authorization-server';
         case IS12_BROWSER:
             return get(CONFIG, `${IS12_BROWSER}.value`) || '';
+        case SDPOKER:
+            // An empty value removes the Validate button
+            return get(
+                CONFIG,
+                `${SDPOKER}.value`,
+                'https://amwa-tv.github.io/sdpoker/'
+            );
         default:
             // not expected to be used
             return '';
@@ -63,6 +72,13 @@ export const apiUrl = api => {
         return defaultUrl(api);
     }
     return window.localStorage.getItem(api) || defaultUrl(api);
+};
+// The Settings page shows the default of an unchanged setting in its helper text
+const changedApiUrl = api => {
+    if (disabledSetting(api)) {
+        return defaultUrl(api);
+    }
+    return window.localStorage.getItem(api) || '';
 };
 // deprecated, see useSettingsContext()
 export const setApiUrl = (api, url) => {
@@ -101,6 +117,21 @@ export const buildIs12BrowserLaunchUrl = (ncpWebSocketHref, deviceLabel) => {
         params.set('label', deviceLabel);
     }
     return `${base}/?${params.toString()}`;
+};
+
+export const sdpokerUrl = () => apiUrl(SDPOKER);
+
+// The SDPoker setting may be relative to nmos-js
+export const buildSdpokerLaunchUrl = transportFileUrl => {
+    const base = sdpokerUrl();
+    if (!base) return null;
+    try {
+        const url = new URL(base, window.location.href);
+        url.searchParams.set('url', transportFileUrl);
+        return url.toString();
+    } catch (e) {
+        return null;
+    }
 };
 
 // single value, not per-API, right now
@@ -197,17 +228,18 @@ export const useJSONSetting = (name, defaultValue = {}) => {
 
 const useSettings = () => {
     const [values, setValues] = useState({
-        [QUERY_API]: apiUrl(QUERY_API),
-        [LOGGING_API]: apiUrl(LOGGING_API),
-        [DNSSD_API]: apiUrl(DNSSD_API),
+        [QUERY_API]: changedApiUrl(QUERY_API),
+        [LOGGING_API]: changedApiUrl(LOGGING_API),
+        [DNSSD_API]: changedApiUrl(DNSSD_API),
         [PAGING_LIMIT]: apiPagingLimit(QUERY_API),
         [USE_RQL]: apiUsingRql(QUERY_API),
         [FRIENDLY_PARAMETERS]: getJSONSetting(FRIENDLY_PARAMETERS, false),
         [BRIDGE_MODE]: bridgeMode(),
-        [BRIDGE_API]: apiUrl(BRIDGE_API),
+        [BRIDGE_API]: changedApiUrl(BRIDGE_API),
         [CLIENT_ID]: authClientId(),
-        [AUTH_API]: apiUrl(AUTH_API),
-        [IS12_BROWSER]: apiUrl(IS12_BROWSER),
+        [AUTH_API]: changedApiUrl(AUTH_API),
+        [IS12_BROWSER]: changedApiUrl(IS12_BROWSER),
+        [SDPOKER]: changedApiUrl(SDPOKER),
     });
 
     const isEffective = name => !hiddenSetting(name) && !disabledSetting(name);
@@ -228,6 +260,7 @@ const useSettings = () => {
         if (isEffective(AUTH_API)) setApiUrl(AUTH_API, values[AUTH_API]);
         if (isEffective(IS12_BROWSER))
             setApiUrl(IS12_BROWSER, values[IS12_BROWSER]);
+        if (isEffective(SDPOKER)) setApiUrl(SDPOKER, values[SDPOKER]);
     }, [values]);
 
     return [values, setValues];

@@ -286,7 +286,10 @@ const ShowActiveTab = ({ record, ...props }) => {
                     />
                 )}
                 {showTransportFile && (
-                    <TransportFileViewer endpoint="$active.transport_file.data" />
+                    <TransportFileViewer
+                        endpoint="$active.transport_file.data"
+                        typeEndpoint="$active.transport_file.type"
+                    />
                 )}
             </SimpleShowLayout>
         </ShowView>
@@ -347,7 +350,10 @@ const ShowStagedTab = ({ record, ...props }) => {
                     />
                 )}
                 {showTransportFile && (
-                    <TransportFileViewer endpoint="$staged.transport_file.data" />
+                    <TransportFileViewer
+                        endpoint="$staged.transport_file.data"
+                        typeEndpoint="$staged.transport_file.type"
+                    />
                 )}
             </SimpleShowLayout>
         </ShowView>

@@ -35,15 +35,9 @@ For example, to point every user at a local SDPoker and stop them changing it:
 A key with no `value` uses the client's built-in default.
 
 The SDPoker setting defaults to the public SDPoker at https://amwa-tv.github.io/sdpoker/.
-An empty `value` removes the Validate button, and `"disabled": true` with `"hidden": true` stops users adding it back.
+An empty `value` removes the Validate buttons, and `"disabled": true` with `"hidden": true` stops users adding them back.
 
-SDPoker fetches the transport file itself, from the address that nmos-js used, so:
-
-- the Node, or the NMOS Bridge, has to allow SDPoker's origin with CORS, unless SDPoker is served from the same origin as that address
-- SDPoker sends no authorization token, so a Node that requires authorization rejects the request
-- a browser blocks an HTTPS SDPoker, such as the public one, from fetching an `http` transport file, unless the Node is on `localhost`
-
-When SDPoker cannot fetch the transport file, it offers to open it in a new tab, so that it can be saved and opened in SDPoker.
+The Validate button of a Sender or Receiver puts its SDP file itself in the link to SDPoker, so SDPoker does not have to reach the Node, or the NMOS Bridge.
 
 ## Run as a Docker container
 

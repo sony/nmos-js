@@ -439,7 +439,7 @@ const Settings = () => {
                                         onFocus={selectOnFocus}
                                         disabled={disabledSetting(SDPOKER)}
                                         helperText={withDefault(
-                                            'Base URL of the SDPoker application, which checks Sender SDP files',
+                                            'Base URL of the SDPoker application, which checks Sender and Receiver SDP files',
                                             SDPOKER
                                         )}
                                     />

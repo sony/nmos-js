@@ -121,13 +121,27 @@ export const buildIs12BrowserLaunchUrl = (ncpWebSocketHref, deviceLabel) => {
 
 export const sdpokerUrl = () => apiUrl(SDPOKER);
 
+// URL-safe base64 of the UTF-8 bytes, without padding, as in RFC 4648 Section 5,
+// so that SDPoker gets the line endings and the value needs no percent-encoding
+const encodeSdp = text => {
+    const bytes = new TextEncoder().encode(text);
+    return btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''))
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_')
+        .replace(/=+$/, '');
+};
+
 // The SDPoker setting may be relative to nmos-js
-export const buildSdpokerLaunchUrl = transportFileUrl => {
+// SDPoker reads its parameters from the fragment, which the browser does not
+// send to the server that hosts SDPoker, as well as from the query
+export const buildSdpokerLaunchUrl = sdp => {
     const base = sdpokerUrl();
     if (!base) return null;
     try {
         const url = new URL(base, window.location.href);
-        url.searchParams.set('url', transportFileUrl);
+        const fragment = new URLSearchParams(url.hash.slice(1));
+        fragment.set('sdp', encodeSdp(sdp));
+        url.hash = fragment.toString();
         return url.toString();
     } catch (e) {
         return null;

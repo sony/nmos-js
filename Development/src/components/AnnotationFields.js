@@ -498,7 +498,7 @@ const annotationUrls = new Map();
 const AnnotationContext = createContext();
 
 const AnnotationFields = ({ children, register = TAGS }) => {
-    const { record } = useRecordContext();
+    const record = useRecordContext();
     const resource = useResourceContext();
     const notify = useNotify();
     const key =

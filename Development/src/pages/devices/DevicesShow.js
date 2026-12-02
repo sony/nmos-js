@@ -80,7 +80,7 @@ export const DevicesShow = props => {
 };
 
 const DevicesShowView = props => {
-    const { record } = useRecordContext();
+    const record = useRecordContext();
     const [useChannelMappingAPI, setChannelMappingAPI] = useState(false);
     useEffect(() => {
         if (get(record, '$channelmappingAPI') !== undefined) {

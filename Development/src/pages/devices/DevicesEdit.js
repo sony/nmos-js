@@ -54,7 +54,7 @@ const DevicesEditActions = ({ basePath, id }) => {
 };
 
 const DevicesEditView = props => {
-    const { record } = useRecordContext();
+    const record = useRecordContext();
     const activeMap = get(record, '$active.map');
     const [draftMap, setDraftMap] = useState();
     const [activationMode, setActivationMode] = useState('activate_immediate');

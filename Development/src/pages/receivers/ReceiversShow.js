@@ -53,7 +53,7 @@ export const ReceiversShow = props => {
 };
 
 const ReceiversShowView = props => {
-    const { record } = useRecordContext();
+    const record = useRecordContext();
 
     const [useConnectionAPI, setUseConnectionAPI] = useState(false);
     const [connectTab, setConnectTab] = useState(() => <Loading />);

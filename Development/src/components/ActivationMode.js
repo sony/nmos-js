@@ -62,6 +62,7 @@ export const ActivationModeInput = ({
     });
     return (
         <TextField
+            id={source}
             select
             className={className}
             label={label}

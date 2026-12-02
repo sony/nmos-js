@@ -198,6 +198,10 @@ describe('DevicesShow', () => {
 });
 
 describe('DevicesEdit', () => {
+    afterEach(() => {
+        jest.restoreAllMocks();
+    });
+
     const renderEdit = async () => {
         const rendered = renderDevices('/devices/device-a');
         await screen.findByRole('button', { name: 'Activate' });
@@ -228,5 +232,62 @@ describe('DevicesEdit', () => {
 
         fireEvent.click(tab(label));
         expect(getLocation().pathname).toBe(path);
+    });
+
+    it('activates a changed map and returns to the active map', async () => {
+        // the matrix only renders the cells inside its measured viewport
+        jest.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(
+            1000
+        );
+        jest.spyOn(
+            HTMLElement.prototype,
+            'clientHeight',
+            'get'
+        ).mockReturnValue(700);
+        nmosDataProvider.mockResolvedValue({ data: device });
+        const { getLocation } = await renderEdit();
+        for (const expand of screen.getAllByRole('button', {
+            name: 'View channels',
+        })) {
+            fireEvent.click(expand);
+        }
+        const mappedCell = screen.getByRole('button', {
+            name: 'Input 0 - R to Output 0 - R',
+        });
+        const unmappedCell = screen.getByRole('button', {
+            name: 'Input 0 - L to Output 0 - R',
+        });
+        expect(mappedCell).toHaveAttribute('aria-pressed', 'true');
+        expect(unmappedCell).toHaveAttribute('aria-pressed', 'false');
+
+        fireEvent.click(unmappedCell);
+        expect(unmappedCell).toHaveAttribute('aria-pressed', 'true');
+        expect(mappedCell).toHaveAttribute('aria-pressed', 'false');
+        fireEvent.click(screen.getByRole('button', { name: 'Activate' }));
+
+        await waitFor(() =>
+            expect(nmosDataProvider).toHaveBeenCalledWith(
+                'UPDATE',
+                'devices',
+                expect.objectContaining({ id: 'device-a' })
+            )
+        );
+        const [, , params] = nmosDataProvider.mock.calls.find(
+            ([type]) => type === 'UPDATE'
+        );
+        expect(params.data.$active.map.output0).toEqual({
+            0: { input: 'input0', channel_index: 0 },
+            1: { input: 'input0', channel_index: 0 },
+        });
+        expect(params.data.$activation).toEqual({
+            mode: 'activate_immediate',
+            requested_time: null,
+        });
+        expect(
+            await screen.findByText('Channel Mapping activated')
+        ).toBeInTheDocument();
+        expect(getLocation().pathname).toBe(
+            '/devices/device-a/show/active_map'
+        );
     });
 });

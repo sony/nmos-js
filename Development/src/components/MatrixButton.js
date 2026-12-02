@@ -143,6 +143,7 @@ const MatrixButton = forwardRef(
                 ]
                     .filter(Boolean)
                     .join(' ')}
+                aria-pressed={Boolean(checked)}
                 ref={ref}
                 type="button"
                 {...props}

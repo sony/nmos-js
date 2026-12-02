@@ -267,6 +267,7 @@ const CustomAppBar = ({ userMenu = true, logout, ...props }) => {
                 <ThemeContext.Consumer>
                     {({ toggleTheme }) => (
                         <IconButton
+                            aria-label="Toggle theme"
                             color="inherit"
                             onClick={toggleTheme}
                             disabled={disabledSetting('theme')}

@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { get } from 'lodash';
 import CONFIG from './config.json';
 import authProvider from './authProvider';
+import { getJSONSetting } from './settings';
 import { AppThemeProvider } from './theme/ThemeContext';
 import App from './App';
 
@@ -115,6 +116,18 @@ describe('App', () => {
             screen.queryByRole('button', { name: 'Login' })
         ).not.toBeInTheDocument();
         await waitFor(() => expect(authProvider.logout).toHaveBeenCalled());
+    });
+
+    it('toggles the theme from the app bar', async () => {
+        renderApp();
+
+        fireEvent.click(
+            await screen.findByRole('button', { name: 'Toggle theme' })
+        );
+
+        await waitFor(() =>
+            expect(getJSONSetting('theme')).toEqual({ type: 'dark' })
+        );
     });
 });
 

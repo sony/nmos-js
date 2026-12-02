@@ -163,7 +163,11 @@ const ShowSummaryTab = ({ record, ...props }) => {
                     <AnnotationTagsField />
                 </AnnotationFields>
                 <SanitizedDivider />
-                <ParameterField source="transport" register={TRANSPORTS} />
+                <ParameterField
+                    source="transport"
+                    register={TRANSPORTS}
+                    name="transport"
+                />
                 {queryVersion() >= 'v1.2' && (
                     <ItemArrayField
                         label="Interface Bindings"

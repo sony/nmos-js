@@ -66,6 +66,7 @@ const Helper = ({ helperText }) =>
     ) : null;
 
 const BooleanParam = ({
+    id,
     label,
     nullable,
     auto,
@@ -79,6 +80,7 @@ const BooleanParam = ({
     return (
         <div className={className}>
             <Typography
+                id={`${id}-label`}
                 variant="caption"
                 color="textSecondary"
                 className={classes.boolLabel}
@@ -87,6 +89,8 @@ const BooleanParam = ({
             </Typography>
             <div className={classes.switchRow}>
                 <Switch
+                    id={id}
+                    inputProps={{ 'aria-labelledby': `${id}-label` }}
                     color="primary"
                     checked={value === true}
                     onChange={event => onChange(event.target.checked)}
@@ -121,6 +125,7 @@ const BooleanParam = ({
 };
 
 const TextParam = ({
+    id,
     label,
     kind,
     nullable,
@@ -155,6 +160,7 @@ const TextParam = ({
 
     return (
         <TextField
+            id={id}
             select={kind === 'enum'}
             className={className}
             label={label}
@@ -271,6 +277,7 @@ const TransportParamInput = ({
         parse: value => value,
     });
     const props = {
+        id: source,
         label,
         nullable,
         auto,

@@ -62,7 +62,7 @@ export const parameterLabel = (register, value, friendly) => {
     return unversioned + (version ? '/' + version : '');
 };
 
-export const Parameter = ({ register, value }) => {
+export const Parameter = ({ register, value, name }) => {
     const [friendlyFirst] = useJSONSetting(FRIENDLY_PARAMETERS, false);
     if (!value) return null;
     const unversioned = unversionedParameter(value);
@@ -70,7 +70,7 @@ export const Parameter = ({ register, value }) => {
     const unfriendly = parameterLabel(register, value, false);
     if (friendly !== unfriendly) {
         return (
-            <div key={unversioned}>
+            <div key={unversioned} name={name}>
                 <Tooltip
                     title={friendlyFirst ? unfriendly : friendly}
                     placement="right"
@@ -84,15 +84,15 @@ export const Parameter = ({ register, value }) => {
         );
     } else {
         return (
-            <Typography key={unversioned} variant="body2">
+            <Typography key={unversioned} variant="body2" name={name}>
                 {unfriendly}
             </Typography>
         );
     }
 };
 
-export const ParameterField = ({ register, record, source }) => (
-    <Parameter register={register} value={get(record, source)} />
+export const ParameterField = ({ register, record, source, name }) => (
+    <Parameter register={register} value={get(record, source)} name={name} />
 );
 
 ParameterField.defaultProps = {

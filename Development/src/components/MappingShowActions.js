@@ -13,7 +13,7 @@ import { resourceUrl } from '../dataProvider';
 
 // cf. ResourceShowActions
 export default function MappingShowActions({ basePath, id, resource }) {
-    const { record } = useRecordContext();
+    const record = useRecordContext();
     let json_href;
     const theme = useTheme();
     const tab = window.location.href.split('/').pop();

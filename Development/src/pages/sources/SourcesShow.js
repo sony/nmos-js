@@ -46,7 +46,7 @@ export const SourcesShow = props => {
 };
 
 const SourcesShowView = props => {
-    const { record } = useRecordContext();
+    const record = useRecordContext();
     return (
         <ShowView
             {...props}

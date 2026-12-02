@@ -11,7 +11,7 @@ import { resourceUrl } from '../dataProvider';
 
 // cf. ResourceShowActions
 export default function ConnectionShowActions({ basePath, id, resource }) {
-    const { record } = useRecordContext();
+    const record = useRecordContext();
 
     let json_href;
     let sdpoker_href;

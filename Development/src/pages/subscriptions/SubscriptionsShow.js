@@ -28,7 +28,7 @@ export const SubscriptionsShow = props => {
 };
 
 const SubscriptionsShowView = props => {
-    const { record } = useRecordContext();
+    const record = useRecordContext();
     return (
         <>
             <ShowView

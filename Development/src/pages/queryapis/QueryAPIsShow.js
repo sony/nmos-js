@@ -27,7 +27,7 @@ export const QueryAPIsShow = props => {
 };
 
 const QueryAPIsShowView = props => {
-    const { record } = useRecordContext();
+    const record = useRecordContext();
     return (
         <>
             <ShowView

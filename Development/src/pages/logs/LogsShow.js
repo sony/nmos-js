@@ -23,7 +23,7 @@ export const LogsShow = props => {
 };
 
 const LogsShowView = props => {
-    const { record } = useRecordContext();
+    const record = useRecordContext();
     return (
         <ShowView
             title={<ResourceTitle recordLabel={get(record, 'timestamp')} />}

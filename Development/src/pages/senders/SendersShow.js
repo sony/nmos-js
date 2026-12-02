@@ -55,7 +55,7 @@ export const SendersShow = props => {
 };
 
 const SendersShowView = props => {
-    const { record } = useRecordContext();
+    const record = useRecordContext();
 
     const [useConnectionAPI, setUseConnectionAPI] = useState(false);
 

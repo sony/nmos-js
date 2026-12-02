@@ -37,7 +37,7 @@ export const FlowsShow = props => {
 };
 
 const FlowsShowView = props => {
-    const { record } = useRecordContext();
+    const record = useRecordContext();
     return (
         <ShowView
             {...props}

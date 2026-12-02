@@ -61,6 +61,7 @@ export const ActivationModeInput = ({
             id={source}
             select
             className={className}
+            style={{ width: theme.spacing(32) }}
             label={label}
             variant="filled"
             margin="dense"

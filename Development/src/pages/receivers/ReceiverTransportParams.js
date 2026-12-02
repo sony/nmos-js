@@ -12,7 +12,7 @@ import labelize from '../../components/labelize';
 const MQTTReceiver = ({ data }) => (
     <Grid container spacing={2}>
         {Object.keys(data).map(i => (
-            <Grid item sm key={i}>
+            <Grid item key={i}>
                 <MQTTReceiverLeg data={data[i]} />
             </Grid>
         ))}
@@ -150,7 +150,7 @@ const MQTTReceiverEdit = ({ record }) => {
 const RTPReceiver = ({ data }) => (
     <Grid container spacing={2}>
         {Object.keys(data).map(i => (
-            <Grid item sm key={i}>
+            <Grid item key={i}>
                 <RTPReceiverLeg data={data[i]} />
             </Grid>
         ))}
@@ -380,7 +380,7 @@ const RTPReceiverEdit = ({ record }) => {
 const WebSocketReceiver = ({ data }) => (
     <Grid container spacing={2}>
         {Object.keys(data).map(i => (
-            <Grid item sm key={i}>
+            <Grid item key={i}>
                 <WebSocketReceiverLeg data={data[i]} />
             </Grid>
         ))}
@@ -462,7 +462,7 @@ const WebSocketReceiverEdit = ({ record }) => {
 const MXLReceiver = ({ data }) => (
     <Grid container spacing={2}>
         {Object.keys(data).map(i => (
-            <Grid item sm key={i}>
+            <Grid item key={i}>
                 <MXLReceiverLeg data={data[i]} />
             </Grid>
         ))}
@@ -544,7 +544,7 @@ const MXLReceiverEdit = ({ record }) => {
 const GenericReceiver = ({ data }) => (
     <Grid container spacing={2}>
         {Object.keys(data).map(i => (
-            <Grid item sm key={i}>
+            <Grid item key={i}>
                 <GenericReceiverLeg data={data[i]} />
             </Grid>
         ))}

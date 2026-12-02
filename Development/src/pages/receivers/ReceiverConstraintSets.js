@@ -11,7 +11,7 @@ const ReceiverConstraintSets = ({ data }) => {
     return (
         <Grid container spacing={2}>
             {Object.keys(data).map(i => (
-                <Grid item sm key={i}>
+                <Grid item key={i}>
                     <ReceiverConstraintSet data={data[i]} />
                 </Grid>
             ))}

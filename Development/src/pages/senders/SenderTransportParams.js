@@ -12,7 +12,7 @@ import labelize from '../../components/labelize';
 const MQTTSender = ({ data }) => (
     <Grid container spacing={2}>
         {Object.keys(data).map(i => (
-            <Grid item sm key={i}>
+            <Grid item key={i}>
                 <MQTTSenderLeg data={data[i]} />
             </Grid>
         ))}
@@ -150,7 +150,7 @@ const MQTTSenderEdit = ({ record }) => {
 const RTPSender = ({ data }) => (
     <Grid container spacing={2}>
         {Object.keys(data).map(i => (
-            <Grid item sm key={i}>
+            <Grid item key={i}>
                 <RTPSenderLeg data={data[i]} />
             </Grid>
         ))}
@@ -462,7 +462,7 @@ const RTPSenderEdit = ({ record }) => {
 const WebSocketSender = ({ data }) => (
     <Grid container spacing={2}>
         {Object.keys(data).map(i => (
-            <Grid item sm key={i}>
+            <Grid item key={i}>
                 <WebSocketSenderLeg data={data[i]} />
             </Grid>
         ))}
@@ -545,7 +545,7 @@ const WebSocketSenderEdit = ({ record }) => {
 const MXLSender = ({ data }) => (
     <Grid container spacing={2}>
         {Object.keys(data).map(i => (
-            <Grid item sm key={i}>
+            <Grid item key={i}>
                 <MXLSenderLeg data={data[i]} />
             </Grid>
         ))}
@@ -628,7 +628,7 @@ const MXLSenderEdit = ({ record }) => {
 const GenericSender = ({ data }) => (
     <Grid container spacing={2}>
         {Object.keys(data).map(i => (
-            <Grid item sm key={i}>
+            <Grid item key={i}>
                 <GenericSenderLeg data={data[i]} />
             </Grid>
         ))}

@@ -1,6 +1,6 @@
 import React, { Fragment, useEffect, useState } from 'react';
 import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom';
-import { IconButton, Paper, Tab, Tabs, Typography } from '@mui/material';
+import { Box, IconButton, Paper, Tab, Tabs, Typography } from '@mui/material';
 import {
     BooleanField,
     Labeled,
@@ -345,7 +345,7 @@ const ShowTransportFileTab = ({ record }) => {
             <SimpleShowLayout>
                 <TextField label="Type" source="$transportfiletype" />
                 <Labeled label="Data">
-                    <div>
+                    <Box>
                         <IconButton
                             onClick={handleCopy}
                             style={{ float: 'right' }}
@@ -359,7 +359,7 @@ const ShowTransportFileTab = ({ record }) => {
                                 {get(record, '$transportfile')}
                             </Typography>
                         </pre>
-                    </div>
+                    </Box>
                 </Labeled>
             </SimpleShowLayout>
         </ShowView>

@@ -1,27 +1,36 @@
 import React from 'react';
-import { Form } from 'react-final-form';
-import { Route, Switch } from 'react-router-dom';
+import { FormProvider, useForm } from 'react-hook-form';
+import { Route, Routes } from 'react-router-dom';
 import { createHashHistory } from 'history';
-import { AdminContext, Notification, Resource } from 'react-admin';
+import {
+    AdminContext,
+    Notification,
+    Resource,
+    ResourceDefinitionContextProvider,
+    defaultI18nProvider,
+    memoryStore,
+} from 'react-admin';
 import { render } from '@testing-library/react';
 import get from 'lodash/get';
 import { AppThemeProvider } from './theme/ThemeContext';
 
+// the MUI styles need the app theme, which <Admin> would otherwise provide
+export const renderWithTheme = ui => render(ui, { wrapper: AppThemeProvider });
+
 // tests reach form state only through here, so that the form library can be
 // replaced without rewriting them
 export const renderInForm = (ui, { initialValues } = {}) => {
-    let currentValues;
-    const result = render(
-        <Form
-            onSubmit={() => {}}
-            initialValues={initialValues}
-            render={({ values }) => {
-                currentValues = values;
-                return ui;
-            }}
-        />
-    );
-    return { ...result, getValues: () => currentValues };
+    let form;
+    const FormWrapper = () => {
+        form = useForm({ defaultValues: initialValues });
+        return (
+            <AppThemeProvider>
+                <FormProvider {...form}>{ui}</FormProvider>
+            </AppThemeProvider>
+        );
+    };
+    const result = render(<FormWrapper />);
+    return { ...result, getValues: () => form.getValues() };
 };
 
 // a data provider over records keyed by resource and id; an update returns
@@ -62,29 +71,41 @@ export const renderWithAdmin = (
     // some components read window.location rather than the router
     window.history.replaceState(null, '', `#${initialPath}`);
     const history = createHashHistory();
+    const store = memoryStore();
+    const definitions = Object.fromEntries(
+        resources.map(resource => [
+            resource.name,
+            {
+                name: resource.name,
+                hasList: Boolean(resource.list),
+                hasShow: Boolean(resource.show),
+                hasEdit: Boolean(resource.edit),
+                hasCreate: Boolean(resource.create),
+            },
+        ])
+    );
     const AdminWrapper = ({ children }) => (
         <AppThemeProvider>
-            <AdminContext dataProvider={dataProvider} history={history}>
-                {resources.map(resource => (
-                    <Resource
-                        key={resource.name}
-                        intent="registration"
-                        {...resource}
-                    />
-                ))}
-                <Switch>
-                    {resources.map(resource => (
-                        <Route
-                            key={resource.name}
-                            path={`/${resource.name}`}
-                            render={({ match }) => (
-                                <Resource match={match} {...resource} />
-                            )}
-                        />
-                    ))}
-                </Switch>
-                {children}
-                <Notification />
+            <AdminContext
+                dataProvider={dataProvider}
+                history={history}
+                i18nProvider={defaultI18nProvider}
+                store={store}
+            >
+                <ResourceDefinitionContextProvider definitions={definitions}>
+                    <Routes>
+                        {resources.map(resource => (
+                            <Route
+                                key={resource.name}
+                                path={`/${resource.name}/*`}
+                                element={<Resource {...resource} />}
+                            />
+                        ))}
+                        <Route path="*" element={null} />
+                    </Routes>
+                    {children}
+                    <Notification />
+                </ResourceDefinitionContextProvider>
             </AdminContext>
         </AppThemeProvider>
     );

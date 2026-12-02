@@ -14,9 +14,9 @@ import {
     Tab,
     Tabs,
     TextField,
-    withStyles,
-} from '@material-ui/core';
-import { useTheme } from '@material-ui/styles';
+} from '@mui/material';
+import withStyles from '@mui/styles/withStyles';
+import { useTheme } from '@mui/styles';
 import emphasizedPaper from '../theme/emphasizedPaper';
 import { Title } from 'react-admin';
 import {

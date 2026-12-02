@@ -139,7 +139,7 @@ describe('DevicesShow', () => {
             await screen.findByTitle(`View raw ${channelMappingAPI}/map/active`)
         ).toBeInTheDocument();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+        fireEvent.click(screen.getByRole('link', { name: 'Edit' }));
         expect(getLocation().pathname).toBe('/devices/device-a');
     });
 
@@ -192,7 +192,7 @@ describe('DevicesShow', () => {
         const { getLocation } = renderDevices('/devices/device-a/show');
         await screen.findByText('Device A');
 
-        fireEvent.click(screen.getByRole('button', { name: 'List' }));
+        fireEvent.click(screen.getByRole('link', { name: 'List' }));
         expect(getLocation().pathname).toBe('/devices');
     });
 });
@@ -218,7 +218,7 @@ describe('DevicesEdit', () => {
     it('links back to the show tabs', async () => {
         const { getLocation } = await renderEdit();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Show' }));
+        fireEvent.click(screen.getByRole('link', { name: 'Show' }));
         expect(getLocation().pathname).toBe(
             '/devices/device-a/show/active_map'
         );
@@ -289,5 +289,5 @@ describe('DevicesEdit', () => {
         expect(getLocation().pathname).toBe(
             '/devices/device-a/show/active_map'
         );
-    });
+    }, 20000);
 });

@@ -131,8 +131,8 @@ class GenericAutoTest:
         """
         connect_button = WebDriverWait(self.driver, 10).until(EC.visibility_of_element_located((By.NAME,
                                                                                                 "connect")))
-        disabled = connect_button.get_attribute("aria-disabled")
-        return True if disabled == 'false' else False
+        # MUI only sets aria-disabled on a link tab when it is disabled
+        return connect_button.get_attribute("aria-disabled") != 'true'
 
     def make_connection(self, sender):
         """

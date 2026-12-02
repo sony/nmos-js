@@ -190,6 +190,6 @@ it('links the subscriptions list to the create page', async () => {
         resources: [{ ...subscriptions, create: () => null, show: () => null }],
     });
 
-    fireEvent.click(await screen.findByRole('button', { name: /create/i }));
+    fireEvent.click(await screen.findByRole('link', { name: /create/i }));
     expect(getLocation().pathname).toBe('/subscriptions/create');
 });

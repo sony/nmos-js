@@ -1,9 +1,7 @@
 import React, { forwardRef, useImperativeHandle, useState } from 'react';
-import { Tooltip, withStyles } from '@material-ui/core';
-import {
-    decomposeColor,
-    fade,
-} from '@material-ui/core/styles/colorManipulator';
+import { Tooltip } from '@mui/material';
+import withStyles from '@mui/styles/withStyles';
+import { alpha, decomposeColor } from '@mui/material/styles';
 
 const alphaOf = color => {
     const { type, values } = decomposeColor(color);
@@ -39,7 +37,7 @@ const styles = theme => {
     const { action, divider, text, type, warning } = theme.palette;
     const warningInk = type === 'light' ? warning.dark : warning.light;
     const warningAt = token =>
-        fade(warningInk, alphaOf(token) / alphaOf(action.active));
+        alpha(warningInk, alphaOf(token) / alphaOf(action.active));
     return {
         root: {
             alignItems: 'center',
@@ -69,7 +67,7 @@ const styles = theme => {
                 borderStyle: 'none',
             },
             '&:hover': {
-                backgroundColor: fade(text.primary, HOVER_OPACITY),
+                backgroundColor: alpha(text.primary, HOVER_OPACITY),
                 '@media (hover: none)': {
                     backgroundColor: 'transparent',
                 },

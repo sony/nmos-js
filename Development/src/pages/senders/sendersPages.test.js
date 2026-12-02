@@ -141,7 +141,7 @@ describe('SendersShow', () => {
             expect(tab(label)).toHaveAttribute('aria-disabled', 'true');
         }
         expect(
-            screen.queryByRole('button', { name: 'Edit' })
+            screen.queryByRole('link', { name: 'Edit' })
         ).not.toBeInTheDocument();
     });
 
@@ -152,7 +152,7 @@ describe('SendersShow', () => {
         const { getLocation } = renderSenders('/senders/sender-a/show');
         await screen.findByText('Sender A');
 
-        fireEvent.click(screen.getByRole('button', { name: label }));
+        fireEvent.click(screen.getByRole('link', { name: label }));
         expect(getLocation().pathname).toBe(path);
     });
 });
@@ -171,7 +171,7 @@ describe('SendersEdit', () => {
         const { getLocation } = renderSenders('/senders/sender-a');
         await screen.findByDisplayValue('239.0.0.2');
 
-        fireEvent.click(screen.getByRole('button', { name: 'Show' }));
+        fireEvent.click(screen.getByRole('link', { name: 'Show' }));
         expect(getLocation().pathname).toBe('/senders/sender-a/show/staged');
     });
 

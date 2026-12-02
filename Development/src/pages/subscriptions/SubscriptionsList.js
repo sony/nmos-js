@@ -7,7 +7,7 @@ import {
     TableCell,
     TableHead,
     TableRow,
-} from '@material-ui/core';
+} from '@mui/material';
 import { BooleanField, Loading, ShowButton, Title } from 'react-admin';
 import get from 'lodash/get';
 import DeleteButton from '../../components/DeleteButton';
@@ -89,7 +89,7 @@ const SubscriptionsList = props => {
                                             style={{
                                                 textTransform: 'none',
                                             }}
-                                            basePath="/subscriptions"
+                                            resource="subscriptions"
                                             record={item}
                                             label={item.resource_path}
                                         />

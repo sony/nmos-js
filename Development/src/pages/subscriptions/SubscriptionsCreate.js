@@ -1,5 +1,5 @@
 import React from 'react';
-import { useTheme } from '@material-ui/core/styles';
+import { useTheme } from '@mui/material/styles';
 import {
     BooleanInput,
     Create,
@@ -11,10 +11,9 @@ import {
     Toolbar,
     TopToolbar,
 } from 'react-admin';
-import { useFormState } from 'react-final-form';
-import PublishIcon from '@material-ui/icons/Publish';
+import { useWatch } from 'react-hook-form';
+import PublishIcon from '@mui/icons-material/Publish';
 import ObjectInput from '../../components/ObjectInput';
-import RawButton from '../../components/RawButton';
 
 // 13px is the small button, the same size as the empty word.
 const menuWordStyle = (selected, color) => ({
@@ -25,7 +24,7 @@ const menuWordStyle = (selected, color) => ({
 
 const EmptyResourcePath = () => {
     const theme = useTheme();
-    const value = useFormState().values.resource_path;
+    const value = useWatch({ name: 'resource_path' });
     const selected = value == null || value === '';
     return (
         <span style={menuWordStyle(selected, theme.palette.primary.main)}>
@@ -34,22 +33,21 @@ const EmptyResourcePath = () => {
     );
 };
 
-const SubscriptionsCreateActions = ({ basePath, data, resource }) => (
+const SubscriptionsCreateActions = () => (
     <TopToolbar>
-        {data ? <RawButton record={data} resource={resource} /> : null}
-        <ListButton basePath={basePath} />
+        <ListButton />
     </TopToolbar>
 );
 
-const SubscriptionsCreate = props => (
-    <Create actions={<SubscriptionsCreateActions />} {...props}>
+const SubscriptionsCreate = () => (
+    <Create actions={<SubscriptionsCreateActions />} redirect="show">
         <SimpleForm
+            defaultValues={{ params: {} }}
             toolbar={
-                <Toolbar alwaysEnableSaveButton>
-                    <SaveButton icon={<PublishIcon />} />
+                <Toolbar>
+                    <SaveButton icon={<PublishIcon />} alwaysEnable />
                 </Toolbar>
             }
-            redirect="show"
         >
             <SelectInput
                 source="resource_path"
@@ -62,9 +60,8 @@ const SubscriptionsCreate = props => (
                     { id: '/senders', name: '/senders' },
                     { id: '/receivers', name: '/receivers' },
                 ]}
-                allowEmpty
                 emptyText={<EmptyResourcePath />}
-                initialValue=""
+                defaultValue=""
                 parse={value => value}
                 // A select shows nothing for "" unless displayEmpty, so the
                 // empty row would not appear in the closed field. The label
@@ -75,10 +72,10 @@ const SubscriptionsCreate = props => (
             <NumberInput
                 source="max_update_rate_ms"
                 label="Max Update Rate (ms)"
-                initialValue={100}
+                defaultValue={100}
             />
-            <ObjectInput source="params" initialValue={{}} />
-            <BooleanInput source="persist" initialValue={true} />
+            <ObjectInput source="params" />
+            <BooleanInput source="persist" defaultValue={true} />
         </SimpleForm>
     </Create>
 );

@@ -2,6 +2,7 @@ import React, {
     forwardRef,
     useEffect,
     useImperativeHandle,
+    useMemo,
     useRef,
     useState,
 } from 'react';
@@ -14,17 +15,11 @@ import {
     TableRow,
     Tooltip,
     Typography,
-    withStyles,
-} from '@material-ui/core';
+} from '@mui/material';
+import withStyles from '@mui/styles/withStyles';
 import { unstable_batchedUpdates } from 'react-dom';
 import { Link } from 'react-router-dom';
-import {
-    linkToRecord,
-    useDataProvider,
-    useNotify,
-    useRefresh,
-    useVersion,
-} from 'react-admin';
+import { useCreatePath, useGetMany, useNotify, useRefresh } from 'react-admin';
 import get from 'lodash/get';
 import groupBy from 'lodash/groupBy';
 import uniq from 'lodash/uniq';
@@ -180,115 +175,70 @@ export const connectionsCornerLabels = swapAxes =>
         ? { rows: 'RECEIVERS', columns: 'SENDERS' }
         : { rows: 'SENDERS', columns: 'RECEIVERS' };
 
+// the previous Devices stay until the next ones arrive, and a page refresh
+// fetches them again
 const useConnectionDevices = (senders, receivers) => {
-    const dataProvider = useDataProvider();
     const notify = useNotify();
-    const version = useVersion();
-    // senders/receivers are a new array every parent render, so a useMemo
-    // on those would still be a new ids array; getMany only when the set
-    // of ids or a page refresh actually changed
-    const idsKey = [
-        ...uniq(
-            [...senders, ...receivers]
-                .map(resource => resource.device_id)
-                .filter(Boolean)
-        ),
-    ]
-        .sort()
-        .join(',');
-    const [devices, setDevices] = useState({});
-
-    useEffect(() => {
-        let active = true;
-        const ids = idsKey ? idsKey.split(',') : [];
-        if (ids.length === 0) {
-            setDevices({});
-            return () => {
-                active = false;
-            };
+    const ids = uniq(
+        [...senders, ...receivers]
+            .map(resource => resource.device_id)
+            .filter(Boolean)
+    ).sort();
+    const { data } = useGetMany(
+        'devices',
+        { ids },
+        {
+            keepPreviousData: true,
+            onError: error =>
+                notify(error.message || 'Unable to load Devices', {
+                    type: 'warning',
+                }),
         }
-        dataProvider
-            .getMany('devices', { ids })
-            .then(({ data }) => {
-                if (active) {
-                    setDevices(
-                        Object.fromEntries(
-                            data.map(device => [device.id, device])
-                        )
-                    );
-                }
-            })
-            .catch(error => {
-                if (active) {
-                    notify(
-                        error.message || 'Unable to load Devices',
-                        'warning'
-                    );
-                }
-            });
-        return () => {
-            active = false;
-        };
-    }, [dataProvider, idsKey, notify, version]);
-
-    return devices;
+    );
+    return useMemo(
+        () =>
+            Object.fromEntries((data || []).map(device => [device.id, device])),
+        [data]
+    );
 };
 
 const useConnectionFlows = senders => {
-    const dataProvider = useDataProvider();
     const notify = useNotify();
-    const version = useVersion();
-    // same as devices: senders is a new array every parent render
-    const idsKey = [
-        ...uniq(senders.map(sender => sender.flow_id).filter(Boolean)),
-    ]
-        .sort()
-        .join(',');
-    const [flows, setFlows] = useState({});
-    const [flowsLoaded, setFlowsLoaded] = useState(false);
-
-    useEffect(() => {
-        let active = true;
-        const ids = idsKey ? idsKey.split(',') : [];
-        if (ids.length === 0) {
-            setFlows({});
-            setFlowsLoaded(true);
-            return () => {
-                active = false;
-            };
+    const ids = uniq(
+        senders.map(sender => sender.flow_id).filter(Boolean)
+    ).sort();
+    const { data, isLoading, isPreviousData } = useGetMany(
+        'flows',
+        { ids },
+        {
+            keepPreviousData: true,
+            onError: error =>
+                notify(error.message || 'Unable to load Flows', {
+                    type: 'warning',
+                }),
         }
-        setFlowsLoaded(false);
-        dataProvider
-            .getMany('flows', { ids })
-            .then(({ data }) => {
-                if (active) {
-                    setFlows(
-                        Object.fromEntries(data.map(flow => [flow.id, flow]))
-                    );
-                    setFlowsLoaded(true);
-                }
-            })
-            .catch(error => {
-                if (active) {
-                    notify(error.message || 'Unable to load Flows', 'warning');
-                    setFlowsLoaded(true);
-                }
-            });
-        return () => {
-            active = false;
-        };
-    }, [dataProvider, idsKey, notify, version]);
-
-    return { flows, flowsLoaded };
+    );
+    const flows = useMemo(
+        () => Object.fromEntries((data || []).map(flow => [flow.id, flow])),
+        [data]
+    );
+    return { flows, flowsLoaded: !isLoading && !isPreviousData };
 };
 
-// linkToRecord rather than ReferenceField, which would make a new
+// createPath rather than ReferenceField, which would make a new
 // unnecessary network request for a record the matrix already has
-const ResourceLink = forwardRef(({ resource, id, children, ...props }, ref) => (
-    <Link ref={ref} to={`${linkToRecord(`/${resource}`, id)}/show`} {...props}>
-        {children}
-    </Link>
-));
+const ResourceLink = forwardRef(({ resource, id, children, ...props }, ref) => {
+    const createPath = useCreatePath();
+    return (
+        <Link
+            ref={ref}
+            to={createPath({ resource, id, type: 'show' })}
+            {...props}
+        >
+            {children}
+        </Link>
+    );
+});
 
 const PortTooltip = ({ flow, resource, resourceName, supportsActive }) => {
     const [friendly] = useJSONSetting(FRIENDLY_PARAMETERS, false);
@@ -351,9 +301,6 @@ const PortHeading = ({
 }) => (
     <Tooltip
         arrow
-        // the Active switch is in here, so the pointer has to be able to
-        // reach it, as on the Channel Mapping headings
-        interactive
         placement="bottom-start"
         title={
             <PortTooltip
@@ -449,7 +396,7 @@ const TooltipDivider = withStyles({
 const ConstraintWarning = withStyles(theme => ({
     root: {
         color:
-            theme.palette.type === 'light'
+            theme.palette.mode === 'light'
                 ? theme.palette.warning.dark
                 : theme.palette.warning.light,
     },
@@ -491,10 +438,10 @@ const notifyConnectionError = (notify, error) => {
                 get(error.body, 'code') +
                 ' - ' +
                 get(error.body, 'debug'),
-            'warning'
+            { type: 'warning' }
         );
     }
-    notify(error.toString(), 'warning');
+    notify(error.toString(), { type: 'warning' });
 };
 
 const connectionEndpointsForSender = sender =>
@@ -752,7 +699,7 @@ const ConnectionsMatrix = ({
     // for the Query API to be updated.
     const finishWrite = () => {
         unstable_batchedUpdates(() => {
-            notify('Element updated', 'info');
+            notify('Element updated', { type: 'info' });
             legMenu.current.close();
         });
         refreshTimer.current = setTimeout(() => {
@@ -806,7 +753,7 @@ const ConnectionsMatrix = ({
         // the Devices carry the Connection API addresses, so a click before
         // getMany answers says nothing about whether there is one
         if (!devices[sender.device_id] || !devices[receiver.device_id]) {
-            notify('Devices are still loading', 'warning');
+            notify('Devices are still loading', { type: 'warning' });
             return;
         }
         const ref = event.currentTarget;
@@ -865,7 +812,7 @@ const ConnectionsMatrix = ({
     const onUnlink = receiver => {
         if (busy.current) return;
         if (!devices[receiver.device_id]) {
-            notify('Devices are still loading', 'warning');
+            notify('Devices are still loading', { type: 'warning' });
             return;
         }
         busy.current = true;

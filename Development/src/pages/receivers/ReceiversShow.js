@@ -1,8 +1,7 @@
 import React, { Fragment, useEffect, useState } from 'react';
-import { Link, Route } from 'react-router-dom';
-import { Paper, Tab, Tabs } from '@material-ui/core';
+import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom';
+import { Paper, Tab, Tabs } from '@mui/material';
 import {
-    ArrayField,
     BooleanField,
     Loading,
     ReferenceField,
@@ -10,11 +9,13 @@ import {
     ShowView,
     SimpleShowLayout,
     TextField,
+    useCreatePath,
     useRecordContext,
+    useResourceContext,
     useShowController,
 } from 'react-admin';
 import get from 'lodash/get';
-import { useTheme } from '@material-ui/styles';
+import { useTheme } from '@mui/styles';
 import emphasizedPaper from '../../theme/emphasizedPaper';
 import { ActivationModeField } from '../../components/ActivationMode';
 import ActiveField from '../../components/ActiveField';
@@ -39,7 +40,7 @@ import TAIField from '../../components/TAIField';
 import TransportFileViewer from '../../components/TransportFileViewer';
 import labelize from '../../components/labelize';
 import ConnectionManagementTab from './ConnectionManagementTab';
-import ReceiverConstraintSetCardsGrid from './ReceiverConstraintSets';
+import ReceiverConstraintSets from './ReceiverConstraintSets';
 import ReceiverTransportParamsCardsGrid from './ReceiverTransportParams';
 import { queryVersion } from '../../settings';
 
@@ -47,13 +48,18 @@ export const ReceiversShow = props => {
     const controllerProps = useShowController(props);
     return (
         <ShowContextProvider value={controllerProps}>
-            <ReceiversShowView {...props} />
+            <ReceiversShowView />
         </ShowContextProvider>
     );
 };
 
-const ReceiversShowView = props => {
+const ReceiversShowView = () => {
     const record = useRecordContext();
+    const resource = useResourceContext();
+    const location = useLocation();
+    const { id } = useParams();
+    const createPath = useCreatePath();
+    const showPath = createPath({ resource, id, type: 'show' });
 
     const [useConnectionAPI, setUseConnectionAPI] = useState(false);
     const [connectTab, setConnectTab] = useState(() => <Loading />);
@@ -66,17 +72,13 @@ const ReceiversShowView = props => {
         }
     }, [record]);
 
-    const { basePath } = props;
     useEffect(() => {
         if (record) {
             setConnectTab(() => (
-                <ConnectionManagementTab
-                    basePath={basePath}
-                    receiverData={record}
-                />
+                <ConnectionManagementTab receiverData={record} />
             ));
         }
-    }, [basePath, record]);
+    }, [record]);
 
     const disabledHint =
         get(record, '$connectionAPI') === null
@@ -95,24 +97,24 @@ const ReceiversShowView = props => {
                     }}
                 >
                     <Tabs
-                        value={props.location.pathname}
+                        value={location.pathname.replace(/\/$/, '')}
                         indicatorColor="primary"
                         textColor="primary"
                     >
                         <Tab
                             label="Summary"
-                            value={`${props.match.url}`}
+                            value={showPath}
                             component={Link}
-                            to={`${props.basePath}/${props.id}/show/`}
+                            to={`${showPath}/`}
                         />
                         {['active', 'staged'].map(key => (
                             <HintedTab
                                 key={key}
                                 hint={disabledHint}
                                 label={labelize(key)}
-                                value={`${props.match.url}/${key}`}
+                                value={`${showPath}/${key}`}
                                 component={Link}
-                                to={`${props.basePath}/${props.id}/show/${key}`}
+                                to={`${showPath}/${key}`}
                                 disabled={
                                     !get(record, `$${key}`) || !useConnectionAPI
                                 }
@@ -122,9 +124,9 @@ const ReceiversShowView = props => {
                         <HintedTab
                             hint={disabledHint}
                             label="Connect"
-                            value={`${props.match.url}/connect`}
+                            value={`${showPath}/connect`}
                             component={Link}
-                            to={`${props.basePath}/${props.id}/show/connect`}
+                            to={`${showPath}/connect`}
                             disabled={
                                 !get(record, '$staged') || !useConnectionAPI
                             }
@@ -133,27 +135,27 @@ const ReceiversShowView = props => {
                     </Tabs>
                 </Paper>
                 <span style={{ flexGrow: 1 }} />
-                <ConnectionShowActions {...props} />
+                <ConnectionShowActions />
             </div>
-            <Route exact path={`${props.basePath}/${props.id}/show/`}>
-                <ShowSummaryTab record={record} {...props} />
-            </Route>
-            <Route exact path={`${props.basePath}/${props.id}/show/active`}>
-                <ShowActiveTab record={record} {...props} />
-            </Route>
-            <Route exact path={`${props.basePath}/${props.id}/show/staged`}>
-                <ShowStagedTab record={record} {...props} />
-            </Route>
-            <Route exact path={`${props.basePath}/${props.id}/show/connect`}>
-                {connectTab}
-            </Route>
+            <Routes>
+                <Route path="" element={<ShowSummaryTab record={record} />} />
+                <Route
+                    path="active"
+                    element={<ShowActiveTab record={record} />}
+                />
+                <Route
+                    path="staged"
+                    element={<ShowStagedTab record={record} />}
+                />
+                <Route path="connect" element={connectTab} />
+            </Routes>
         </>
     );
 };
 
-const ShowSummaryTab = ({ record, ...props }) => {
+const ShowSummaryTab = ({ record }) => {
     return (
-        <ShowView {...props} title={<ResourceTitle />} actions={<Fragment />}>
+        <ShowView title={<ResourceTitle />} actions={<Fragment />}>
             <SimpleShowLayout>
                 <TextField label="ID" source="id" name="id" />
                 <TAIField source="version" />
@@ -187,12 +189,10 @@ const ShowSummaryTab = ({ record, ...props }) => {
                     />
                 )}
                 {get(record, 'caps.constraint_sets') && (
-                    <ArrayField
+                    <ReceiverConstraintSets
                         label="Constraint Sets"
-                        source="caps.constraint_sets"
-                    >
-                        <ReceiverConstraintSetCardsGrid record={record} />
-                    </ArrayField>
+                        data={get(record, 'caps.constraint_sets')}
+                    />
                 )}
                 {get(record, 'caps.version') && (
                     <TAIField
@@ -234,24 +234,22 @@ const ShowSummaryTab = ({ record, ...props }) => {
     );
 };
 
-const ShowActiveTab = ({ record, ...props }) => {
+const ShowActiveTab = ({ record }) => {
     const showTransportFile = !transportOmitsTransportFile(
         get(record, '$transporttype')
     );
     return (
-        <ShowView {...props} title={<ResourceTitle />} actions={<Fragment />}>
+        <ShowView title={<ResourceTitle />} actions={<Fragment />}>
             <SimpleShowLayout>
                 <TextField label="ID" source="id" />
                 {get(record, '$active.sender_id') && (
                     <ReferenceField
-                        basePath="/senders"
                         label="Sender"
                         source="$active.sender_id"
                         reference="senders"
                         link="show"
-                        name="sender"
                     >
-                        <LinkChipField />
+                        <LinkChipField name="sender" />
                     </ReferenceField>
                 )}
                 <BooleanField
@@ -277,12 +275,10 @@ const ShowActiveTab = ({ record, ...props }) => {
                     source="$transporttype"
                     register={TRANSPORTS}
                 />
-                <ArrayField
+                <ReceiverTransportParamsCardsGrid
                     label="Transport Parameters"
-                    source="$active.transport_params"
-                >
-                    <ReceiverTransportParamsCardsGrid record={record} />
-                </ArrayField>
+                    data={get(record, '$active.transport_params', [])}
+                />
                 {showTransportFile && (
                     <TextField
                         label="Transport File Type"
@@ -300,17 +296,16 @@ const ShowActiveTab = ({ record, ...props }) => {
     );
 };
 
-const ShowStagedTab = ({ record, ...props }) => {
+const ShowStagedTab = ({ record }) => {
     const showTransportFile = !transportOmitsTransportFile(
         get(record, '$transporttype')
     );
     return (
-        <ShowView {...props} title={<ResourceTitle />} actions={<Fragment />}>
+        <ShowView title={<ResourceTitle />} actions={<Fragment />}>
             <SimpleShowLayout>
                 <TextField label="ID" source="id" />
                 {get(record, '$staged.sender_id') && (
                     <ReferenceField
-                        basePath="/senders"
                         label="Sender"
                         source="$staged.sender_id"
                         reference="senders"
@@ -341,12 +336,10 @@ const ShowStagedTab = ({ record, ...props }) => {
                     source="$transporttype"
                     register={TRANSPORTS}
                 />
-                <ArrayField
+                <ReceiverTransportParamsCardsGrid
                     label="Transport Parameters"
-                    source="$staged.transport_params"
-                >
-                    <ReceiverTransportParamsCardsGrid record={record} />
-                </ArrayField>
+                    data={get(record, '$staged.transport_params', [])}
+                />
                 {showTransportFile && (
                     <TextField
                         label="Transport File Type"

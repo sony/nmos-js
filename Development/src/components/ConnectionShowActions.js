@@ -1,22 +1,32 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
-import { Button, ListButton, TopToolbar, useRecordContext } from 'react-admin';
+import { NavLink, useLocation } from 'react-router-dom';
+import {
+    Button,
+    ListButton,
+    TopToolbar,
+    useCreatePath,
+    useRecordContext,
+    useResourceContext,
+} from 'react-admin';
 import get from 'lodash/get';
-import EditIcon from '@material-ui/icons/Edit';
+import EditIcon from '@mui/icons-material/Edit';
 import { RuleIcon } from '../icons';
 import JsonIcon from '../icons/JsonIcon';
-import { useTheme } from '@material-ui/styles';
+import { useTheme } from '@mui/styles';
 import { buildSdpokerLaunchUrl, concatUrl } from '../settings';
 import { resourceUrl } from '../dataProvider';
 
 // cf. ResourceShowActions
-export default function ConnectionShowActions({ basePath, id, resource }) {
+export default function ConnectionShowActions() {
     const record = useRecordContext();
+    const resource = useResourceContext();
+    const location = useLocation();
+    const createPath = useCreatePath();
 
     let json_href;
     let sdpoker_href;
     if (record) {
-        const tab = window.location.href.split('/').pop();
+        const tab = location.pathname.split('/').pop();
         if (tab === 'active' || tab === 'staged' || tab === 'transportfile') {
             if (record.$connectionAPI) {
                 json_href = concatUrl(record.$connectionAPI, `/${tab}`);
@@ -32,7 +42,7 @@ export default function ConnectionShowActions({ basePath, id, resource }) {
             }
         } else if (tab === 'connect') {
         } else {
-            json_href = resourceUrl(resource, `/${id}`);
+            json_href = resourceUrl(resource, `/${record.id}`);
         }
     }
     const theme = useTheme();
@@ -70,16 +80,12 @@ export default function ConnectionShowActions({ basePath, id, resource }) {
                     <RuleIcon />
                 </Button>
             ) : null}
-            <ListButton
-                label={'List'}
-                title={'Return to ' + basePath}
-                basePath={basePath}
-            />
+            <ListButton label={'List'} title={'Return to /' + resource} />
             {get(record, '$connectionAPI') != null ? (
                 <Button
                     label={'Edit'}
                     component={NavLink}
-                    to={`${basePath}/${id}`}
+                    to={createPath({ resource, id: record.id, type: 'edit' })}
                 >
                     <EditIcon />
                 </Button>

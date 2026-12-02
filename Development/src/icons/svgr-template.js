@@ -14,7 +14,7 @@ function template(
     });
     return template.ast`
     ${imports}
-    import { SvgIcon } from '@material-ui/core';
+    import { SvgIcon } from '@mui/material';
     const ${componentName} = (${props}) => ${jsx}
     ${exports}
   `;

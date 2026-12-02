@@ -10,9 +10,11 @@ import {
     SimpleShowLayout,
     SingleFieldList,
     TextField,
+    useCreatePath,
     useNotify,
     useRecordContext,
     useRefresh,
+    useResourceContext,
     useShowController,
 } from 'react-admin';
 import {
@@ -26,10 +28,10 @@ import {
     TableRow,
     Tabs,
     Typography,
-} from '@material-ui/core';
-import { Link, Route } from 'react-router-dom';
+} from '@mui/material';
+import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { get, isEmpty, map } from 'lodash';
-import { useTheme } from '@material-ui/styles';
+import { useTheme } from '@mui/styles';
 import emphasizedPaper from '../../theme/emphasizedPaper';
 import LinkChipField from '../../components/LinkChipField';
 import AnnotationFields, {
@@ -74,13 +76,18 @@ export const DevicesShow = props => {
     const controllerProps = useShowController(props);
     return (
         <ShowContextProvider value={controllerProps}>
-            <DevicesShowView {...props} />
+            <DevicesShowView />
         </ShowContextProvider>
     );
 };
 
-const DevicesShowView = props => {
+const DevicesShowView = () => {
     const record = useRecordContext();
+    const resource = useResourceContext();
+    const location = useLocation();
+    const { id } = useParams();
+    const createPath = useCreatePath();
+    const showPath = createPath({ resource, id, type: 'show' });
     const [useChannelMappingAPI, setChannelMappingAPI] = useState(false);
     useEffect(() => {
         if (get(record, '$channelmappingAPI') !== undefined) {
@@ -107,15 +114,15 @@ const DevicesShowView = props => {
                     }}
                 >
                     <Tabs
-                        value={props.location.pathname}
+                        value={location.pathname.replace(/\/$/, '')}
                         indicatorColor="primary"
                         textColor="primary"
                     >
                         <Tab
                             label="Summary"
-                            value={`${props.match.url}`}
+                            value={showPath}
                             component={Link}
-                            to={`${props.basePath}/${props.id}/show/`}
+                            to={`${showPath}/`}
                         />
                         {Object.entries(channelMappingTabs).map(
                             ([key, source]) => (
@@ -123,9 +130,9 @@ const DevicesShowView = props => {
                                     key={key}
                                     hint={disabledHint}
                                     label={labelize(key)}
-                                    value={`${props.match.url}/${key}`}
+                                    value={`${showPath}/${key}`}
                                     component={Link}
-                                    to={`${props.basePath}/${props.id}/show/${key}`}
+                                    to={`${showPath}/${key}`}
                                     disabled={
                                         !get(record, source) ||
                                         !useChannelMappingAPI
@@ -136,30 +143,30 @@ const DevicesShowView = props => {
                     </Tabs>
                 </Paper>
                 <span style={{ flexGrow: 1 }} />
-                <MappingShowActions {...props} />
+                <MappingShowActions />
             </div>
-            <Route exact path={`${props.basePath}/${props.id}/show/`}>
-                <ShowSummaryTab record={record} {...props} />
-            </Route>
-            <Route exact path={`${props.basePath}/${props.id}/show/active_map`}>
-                <ShowActiveMapTab record={record} {...props} />
-            </Route>
-            <Route
-                exact
-                path={`${props.basePath}/${props.id}/show/activations`}
-            >
-                <ShowActivationsTab record={record} {...props} />
-            </Route>
+            <Routes>
+                <Route path="" element={<ShowSummaryTab record={record} />} />
+                <Route
+                    path="active_map"
+                    element={<ShowActiveMapTab record={record} />}
+                />
+                <Route
+                    path="activations"
+                    element={<ShowActivationsTab record={record} />}
+                />
+            </Routes>
         </>
     );
 };
 
 const ControlAddressField = ({
-    record,
+    record: recordProp,
     source = 'href',
     deviceLabel,
     deviceId,
 }) => {
+    const record = useRecordContext({ record: recordProp });
     const href = get(record, source);
     const isDeviceControlProtocol =
         unversionedParameter(get(record, 'type')) === 'urn:x-nmos:control:ncp';
@@ -215,13 +222,10 @@ const ControlAddressField = ({
 
     return <UrlField record={record} source={source} />;
 };
-ControlAddressField.defaultProps = {
-    addLabel: true,
-};
 
-const ShowSummaryTab = ({ record, ...props }) => {
+const ShowSummaryTab = ({ record }) => {
     return (
-        <ShowView {...props} title={<ResourceTitle />} actions={<Fragment />}>
+        <ShowView title={<ResourceTitle />} actions={<Fragment />}>
             <SimpleShowLayout>
                 <TextField label="ID" source="id" />
                 <TAIField source="version" />
@@ -302,10 +306,10 @@ const ShowSummaryTab = ({ record, ...props }) => {
     );
 };
 
-const ShowActiveMapTab = ({ record, ...props }) => {
+const ShowActiveMapTab = ({ record }) => {
     if (!get(record, '$active.map')) return <Loading />;
     return (
-        <ShowView {...props} title={<ResourceTitle />} actions={<Fragment />}>
+        <ShowView title={<ResourceTitle />} actions={<Fragment />}>
             <SimpleShowLayout>
                 <ChannelMappingMatrix
                     record={record}
@@ -341,10 +345,12 @@ const CancelActivationButton = ({ record, activationId }) => {
                         activationId,
                         previousData: record,
                     });
-                    notify('Channel Mapping activation cancelled', 'info');
+                    notify('Channel Mapping activation cancelled', {
+                        type: 'info',
+                    });
                     refresh();
                 } catch (error) {
-                    notify(error.toString(), 'warning');
+                    notify(error.toString(), { type: 'warning' });
                     setCancelling(false);
                 }
             }}
@@ -356,8 +362,9 @@ const CancelActivationButton = ({ record, activationId }) => {
 };
 
 // cf. ObjectField
-const ActivationsField = ({ record, source }) => {
-    const activations = get(record, source);
+const ActivationsField = props => {
+    const record = useRecordContext(props);
+    const activations = get(record, props.source);
     if (isEmpty(activations)) {
         return (
             <Typography variant="body2">{'No pending activations'}</Typography>
@@ -413,16 +420,13 @@ const ActivationsField = ({ record, source }) => {
         </Table>
     );
 };
-ActivationsField.defaultProps = {
-    addLabel: true,
-};
 
-const ShowActivationsTab = ({ record, ...props }) => {
+const ShowActivationsTab = ({ record }) => {
     if (!record || get(record, '$activations') === undefined) {
         return <Loading />;
     }
     return (
-        <ShowView {...props} title={<ResourceTitle />} actions={<Fragment />}>
+        <ShowView title={<ResourceTitle />} actions={<Fragment />}>
             <SimpleShowLayout>
                 <ActivationsField label="Pending" source="$activations" />
             </SimpleShowLayout>

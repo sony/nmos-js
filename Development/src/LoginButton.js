@@ -2,8 +2,8 @@
 import * as React from 'react';
 import { forwardRef } from 'react';
 import { useLogin, useNotify } from 'react-admin';
-import Button from '@material-ui/core/Button';
-import AccountCircleIcon from '@material-ui/icons/AccountCircle';
+import Button from '@mui/material/Button';
+import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 
 const LoginButton = forwardRef((props, ref) => {
     const login = useLogin();
@@ -15,7 +15,7 @@ const LoginButton = forwardRef((props, ref) => {
                 typeof error === 'string'
                     ? error
                     : 'Authentication error: ' + error.message,
-                'error'
+                { type: 'error' }
             );
         });
     };

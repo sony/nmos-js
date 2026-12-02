@@ -1,11 +1,11 @@
 import React from 'react';
-import { Card, CardContent, Grid } from '@material-ui/core';
+import { Card, CardContent, Grid } from '@mui/material';
 import { SelectField, SimpleShowLayout, TextField } from 'react-admin';
 import has from 'lodash/has';
 import ConstraintField from '../../components/ConstraintField';
 import SanitizedDivider from '../../components/SanitizedDivider';
-import CheckIcon from '@material-ui/icons/Check';
-import ClearIcon from '@material-ui/icons/Clear';
+import CheckIcon from '@mui/icons-material/Check';
+import ClearIcon from '@mui/icons-material/Clear';
 
 const ReceiverConstraintSets = ({ data }) => {
     return (
@@ -216,12 +216,4 @@ const ReceiverConstraintSet = ({ data }) => (
     </Card>
 );
 
-const ReceiverConstraintSetCardsGrid = ({ ids, record }) => {
-    const data = [];
-    for (let i in ids) {
-        data.push(JSON.parse(ids[i]));
-    }
-    return <ReceiverConstraintSets data={data} />;
-};
-
-export default ReceiverConstraintSetCardsGrid;
+export default ReceiverConstraintSets;

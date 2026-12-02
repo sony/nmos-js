@@ -5,9 +5,9 @@ import {
     TableContainer,
     TableHead,
     TableRow,
-    withStyles,
-} from '@material-ui/core';
-import { fade } from '@material-ui/core/styles/colorManipulator';
+} from '@mui/material';
+import withStyles from '@mui/styles/withStyles';
+import { alpha } from '@mui/material/styles';
 
 import {
     MATRIX_CROSSHAIR_BAND_CLASS,
@@ -275,7 +275,7 @@ export const gridEdgeRowAnchor = centre => ({
 const CROSSHAIR_OPACITY = 0.04;
 
 export const MatrixTableContainer = withStyles(theme => {
-    const crosshairWash = fade(theme.palette.text.primary, CROSSHAIR_OPACITY);
+    const crosshairWash = alpha(theme.palette.text.primary, CROSSHAIR_OPACITY);
     return {
         root: {
             marginTop: theme.spacing(1),

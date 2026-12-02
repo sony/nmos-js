@@ -8,9 +8,10 @@ import {
     Switch,
     TextField,
     Typography,
-} from '@material-ui/core';
-import { makeStyles, useTheme } from '@material-ui/core/styles';
-import { useField } from 'react-final-form';
+} from '@mui/material';
+import { useTheme } from '@mui/material/styles';
+import makeStyles from '@mui/styles/makeStyles';
+import { useController } from 'react-hook-form';
 import { commitParamText, shownParamText } from './paramValue';
 
 const useStyles = makeStyles({
@@ -51,7 +52,7 @@ const wordStyle = selected => ({
 const WordButton = ({ selected, children, onClick, onMouseDown }) => (
     <Button
         size="small"
-        color={selected ? 'primary' : 'default'}
+        color={selected ? 'primary' : 'inherit'}
         onMouseDown={onMouseDown}
         onClick={onClick}
         style={wordStyle(selected)}
@@ -134,7 +135,6 @@ const TextParam = ({
     value,
     onChange,
     onBlur,
-    onFocus,
     className,
     helperText,
 }) => {
@@ -185,7 +185,6 @@ const TextParam = ({
                 if (!(auto && value === 'auto') && value !== null) {
                     setDraft(shown);
                 }
-                onFocus(event);
             }}
             onChange={event => {
                 if (kind === 'enum') {
@@ -269,13 +268,13 @@ const TransportParamInput = ({
     className,
 }) => {
     const {
-        input: { value, onChange, onBlur, onFocus },
-    } = useField(source, {
-        // A nullable field must keep JSON null, so the null word is shown selected.
-        allowNull: nullable,
-        // "" must stay "" rather than becoming undefined.
-        parse: value => value,
-    });
+        field: { value: storedValue, onChange, onBlur },
+    } = useController({ name: source });
+    // A nullable field must keep JSON null, so the null word is shown selected.
+    const value =
+        storedValue === undefined || (!nullable && storedValue === null)
+            ? ''
+            : storedValue;
     const props = {
         id: source,
         label,
@@ -288,13 +287,7 @@ const TransportParamInput = ({
     };
     if (kind === 'boolean') return <BooleanParam {...props} />;
     return (
-        <TextParam
-            {...props}
-            kind={kind}
-            choices={choices}
-            onBlur={onBlur}
-            onFocus={onFocus}
-        />
+        <TextParam {...props} kind={kind} choices={choices} onBlur={onBlur} />
     );
 };
 

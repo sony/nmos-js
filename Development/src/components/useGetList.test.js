@@ -20,7 +20,6 @@ const renderList = ({ getList, filter = {}, paginationURL = null }) => {
         return null;
     };
     let listProps = {
-        basePath: '/nodes',
         resource: 'nodes',
         filter,
         paginationURL,

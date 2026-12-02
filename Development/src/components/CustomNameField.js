@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { IconButton, TextField, Typography } from '@material-ui/core';
-import CreateIcon from '@material-ui/icons/Create';
-import DeleteIcon from '@material-ui/icons/Delete';
-import ClearIcon from '@material-ui/icons/Clear';
-import DoneIcon from '@material-ui/icons/Done';
+import { IconButton, TextField, Typography } from '@mui/material';
+import CreateIcon from '@mui/icons-material/Create';
+import DeleteIcon from '@mui/icons-material/Delete';
+import ClearIcon from '@mui/icons-material/Clear';
+import DoneIcon from '@mui/icons-material/Done';
 import { useEditingField } from './EditingContext';
 import useCustomNamesContext from './useCustomNamesContext';
 

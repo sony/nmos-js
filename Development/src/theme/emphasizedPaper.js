@@ -1,4 +1,4 @@
-import { emphasize } from '@material-ui/core/styles/colorManipulator';
+import { emphasize } from '@mui/material/styles';
 
 // the card one hover-step from paper, the way Material-UI emphasizes a
 // surface either way round, so a heading or a tab strip reads as the paper

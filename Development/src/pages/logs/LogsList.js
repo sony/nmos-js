@@ -7,7 +7,7 @@ import {
     TableCell,
     TableHead,
     TableRow,
-} from '@material-ui/core';
+} from '@mui/material';
 import { Loading, ShowButton, Title } from 'react-admin';
 import FilterPanel, {
     AutocompleteFilter,
@@ -81,7 +81,7 @@ const LogsList = props => {
                                             style={{
                                                 textTransform: 'none',
                                             }}
-                                            basePath="/logs"
+                                            resource="logs"
                                             record={item}
                                             label={item.timestamp}
                                         />

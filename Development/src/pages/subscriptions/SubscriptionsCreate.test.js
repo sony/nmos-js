@@ -63,7 +63,7 @@ describe('SubscriptionsCreate', () => {
         await screen.findByLabelText('Max Update Rate (ms)');
 
         fireEvent.mouseDown(
-            screen.getByRole('button', { name: /Resource Path/ })
+            screen.getByRole('combobox', { name: /Resource Path/ })
         );
         fireEvent.click(screen.getByRole('option', { name: '/senders' }));
         fireEvent.change(screen.getByLabelText('Max Update Rate (ms)'), {
@@ -90,7 +90,7 @@ describe('SubscriptionsCreate', () => {
         const { getLocation } = renderCreate();
         await screen.findByLabelText('Max Update Rate (ms)');
 
-        fireEvent.click(screen.getByRole('button', { name: 'List' }));
+        fireEvent.click(screen.getByRole('link', { name: 'List' }));
 
         expect(getLocation().pathname).toBe('/subscriptions');
     });

@@ -1,9 +1,11 @@
 import React from 'react';
+import { useRecordContext } from 'react-admin';
 import get from 'lodash/get';
-import { Typography } from '@material-ui/core';
+import { Typography } from '@mui/material';
 
-const RateField = ({ record, source }) => {
-    const rate = get(record, source);
+const RateField = props => {
+    const record = useRecordContext(props);
+    const rate = get(record, props.source);
     if (!rate) {
         return <Typography variant="body2" />;
     }
@@ -12,10 +14,6 @@ const RateField = ({ record, source }) => {
             {rate.numerator} : {rate.denominator ? rate.denominator : 1}
         </Typography>
     );
-};
-
-RateField.defaultProps = {
-    addLabel: true,
 };
 
 export default RateField;

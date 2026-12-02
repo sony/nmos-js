@@ -19,6 +19,7 @@ import {
 import withStyles from '@mui/styles/withStyles';
 import { unstable_batchedUpdates } from 'react-dom';
 import { Link } from 'react-router-dom';
+import { keepPreviousData } from '@tanstack/react-query';
 import { useCreatePath, useGetMany, useNotify, useRefresh } from 'react-admin';
 import get from 'lodash/get';
 import groupBy from 'lodash/groupBy';
@@ -188,7 +189,7 @@ const useConnectionDevices = (senders, receivers) => {
         'devices',
         { ids },
         {
-            keepPreviousData: true,
+            placeholderData: keepPreviousData,
             onError: error =>
                 notify(error.message || 'Unable to load Devices', {
                     type: 'warning',
@@ -207,11 +208,11 @@ const useConnectionFlows = senders => {
     const ids = uniq(
         senders.map(sender => sender.flow_id).filter(Boolean)
     ).sort();
-    const { data, isLoading, isPreviousData } = useGetMany(
+    const { data, isPending, isPlaceholderData } = useGetMany(
         'flows',
         { ids },
         {
-            keepPreviousData: true,
+            placeholderData: keepPreviousData,
             onError: error =>
                 notify(error.message || 'Unable to load Flows', {
                     type: 'warning',
@@ -222,7 +223,7 @@ const useConnectionFlows = senders => {
         () => Object.fromEntries((data || []).map(flow => [flow.id, flow])),
         [data]
     );
-    return { flows, flowsLoaded: !isLoading && !isPreviousData };
+    return { flows, flowsLoaded: !isPending && !isPlaceholderData };
 };
 
 // createPath rather than ReferenceField, which would make a new

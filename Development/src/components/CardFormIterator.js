@@ -2,6 +2,7 @@ import React, { Children, cloneElement, isValidElement } from 'react';
 import PropTypes from 'prop-types';
 import { Card, CardContent, Grid } from '@mui/material';
 import makeStyles from '@mui/styles/makeStyles';
+import { useArrayInput, useSourceContext } from 'react-admin';
 
 // the cards do not grow, so they take their width from the inputs
 const useStyles = makeStyles(theme => ({
@@ -11,12 +12,19 @@ const useStyles = makeStyles(theme => ({
 }));
 
 // Derived from react-admin component
-export const CardFormIterator = ({ children, fields, source }) => {
+export const CardFormIterator = ({ children }) => {
     const classes = useStyles();
-    return fields ? (
+    const { fields } = useArrayInput();
+    // the inputs are given their whole source, since they do not read the
+    // SourceContext as react-admin inputs do
+    const source = useSourceContext().getSource('');
+    // the legs are never added, removed or reordered, so they are keyed by
+    // index; the field ids change whenever the form is reset, which would
+    // remount the inputs
+    return (
         <Grid container spacing={2}>
             {fields.map((field, index) => (
-                <Grid item sm key={field.id} style={{ flexGrow: 0 }}>
+                <Grid item sm key={index} style={{ flexGrow: 0 }}>
                     <Card elevation={3}>
                         <CardContent>
                             {Children.map(children, input =>
@@ -35,13 +43,11 @@ export const CardFormIterator = ({ children, fields, source }) => {
                 </Grid>
             ))}
         </Grid>
-    ) : null;
+    );
 };
 
 CardFormIterator.propTypes = {
     children: PropTypes.node,
-    fields: PropTypes.array,
-    source: PropTypes.string,
 };
 
 export default CardFormIterator;

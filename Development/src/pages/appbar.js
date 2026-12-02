@@ -209,9 +209,9 @@ const RefreshSelector = () => {
 };
 
 const CustomUserMenu = props => {
-    const { identity, isLoading } = useGetIdentity();
+    const { identity, isPending } = useGetIdentity();
 
-    if (isLoading) {
+    if (isPending) {
         return <LoginButton disabled />;
     }
 

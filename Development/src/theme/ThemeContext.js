@@ -60,6 +60,12 @@ export const AppThemeProvider = ({ children }) => {
                         margin: 'dense',
                     },
                 },
+                // react-admin only sets this in its own theme
+                RaResettableTextField: {
+                    defaultProps: {
+                        size: 'small',
+                    },
+                },
                 MuiTab: {
                     styleOverrides: {
                         root: ({ theme }) => ({
@@ -84,6 +90,16 @@ export const AppThemeProvider = ({ children }) => {
                             '& .MuiAlert-icon': {
                                 color: isDark ? infoInk : palette.info.main,
                             },
+                        },
+                    },
+                },
+                // react-admin only sets this in its own theme
+                RaToolbar: {
+                    styleOverrides: {
+                        root: {
+                            backgroundColor: isDark
+                                ? palette.grey[900]
+                                : palette.grey[100],
                         },
                     },
                 },

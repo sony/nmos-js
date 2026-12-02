@@ -26,12 +26,6 @@ const renderSettings = () =>
         </AppThemeProvider>
     );
 
-// the text fields have no id, so their labels are not associated with the inputs
-const textInput = label =>
-    screen
-        .getByText(label, { selector: 'label' })
-        .parentElement.querySelector('input');
-
 const openTab = name => fireEvent.click(screen.getByRole('tab', { name }));
 
 const chooseOption = (selectLabel, optionName) => {
@@ -52,7 +46,7 @@ describe('Settings', () => {
         renderSettings();
         openTab('Basic');
 
-        fireEvent.change(textInput('Query API'), {
+        fireEvent.change(screen.getByLabelText('Query API'), {
             target: { value: 'http://registry.local/x-nmos/query/v1.3' },
         });
 
@@ -75,7 +69,7 @@ describe('Settings', () => {
         renderSettings();
         openTab('Basic');
 
-        chooseOption(/^10/, '20');
+        chooseOption(/^Paging Limit/, '20');
 
         expect(apiPagingLimit()).toBe(20);
     });
@@ -83,23 +77,23 @@ describe('Settings', () => {
     it('enables the authorization settings with the Authorization switch', () => {
         renderSettings();
         openTab('Advanced');
-        expect(textInput('Client ID')).toBeDisabled();
+        expect(screen.getByLabelText('Client ID')).toBeDisabled();
 
         fireEvent.click(screen.getByLabelText('Authorization'));
-        fireEvent.change(textInput('Client ID'), {
+        fireEvent.change(screen.getByLabelText('Client ID'), {
             target: { value: 'nmos-js-client' },
         });
 
         expect(usingAuth()).toBe(true);
         expect(authClientId()).toBe('nmos-js-client');
-        expect(textInput('Authorization API')).toBeEnabled();
+        expect(screen.getByLabelText('Authorization API')).toBeEnabled();
     });
 
     it('stores the bridge mode', () => {
         renderSettings();
         openTab('Advanced');
 
-        chooseOption(/^No Bridge/, 'Forced Bridge');
+        chooseOption(/^NMOS Bridge Mode/, 'Forced Bridge');
 
         expect(bridgeMode()).toBe(BRIDGE_FORCED);
     });

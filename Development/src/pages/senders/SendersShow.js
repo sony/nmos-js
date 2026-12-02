@@ -152,7 +152,11 @@ const ShowSummaryTab = ({ record, ...props }) => {
                     <AnnotationTagsField />
                 </AnnotationFields>
                 <SanitizedDivider />
-                <ParameterField source="transport" register={TRANSPORTS} />
+                <ParameterField
+                    source="transport"
+                    register={TRANSPORTS}
+                    name="transport"
+                />
                 <UrlField
                     style={{ fontSize: '14px' }}
                     label="Manifest Address"

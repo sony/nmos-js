@@ -14,10 +14,11 @@ const useStyles = makeStyles(theme => ({
 
 const paramTypeChoices = ['string', 'integer', 'number', 'boolean'];
 
-const ParamTypeInput = ({ value, onChange }) => {
+const ParamTypeInput = ({ id, value, onChange }) => {
     const classes = useStyles();
     return (
         <TextField
+            id={id}
             select
             className={classes.typeInput}
             label="Type"
@@ -64,6 +65,7 @@ const GenericTransportParamInput = ({ source, className, ...props }) => {
                 className={className}
             />
             <ParamTypeInput
+                id={`${source}-type`}
                 value={kind}
                 onChange={next => {
                     onChange(convertParam(value, next));

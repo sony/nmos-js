@@ -895,6 +895,19 @@ const ChannelMappingCell = ({
         inputChannelIndex,
         outputChannelIndex
     );
+    const outputDisplayName =
+        getCustomName(`outputs.${outputId}.name`) || outputItem.properties.name;
+    const outputChannelLabel =
+        getCustomName(`outputs.${outputId}.channels.${outputChannelIndex}`) ||
+        outputChannel.label;
+    const inputDisplayName =
+        inputId === null
+            ? 'Unrouted'
+            : getCustomName(`inputs.${inputId}.name`) || inputName;
+    const inputChannelLabel =
+        inputChannel &&
+        (getCustomName(`inputs.${inputId}.channels.${inputChannelIndex}`) ||
+            inputChannel.label);
 
     return (
         <MatrixCell>
@@ -908,30 +921,12 @@ const ChannelMappingCell = ({
                     cellTip.current.open(
                         event.currentTarget,
                         <MappedCellTooltip
-                            outputName={
-                                getCustomName(`outputs.${outputId}.name`) ||
-                                outputItem.properties.name
-                            }
+                            outputName={outputDisplayName}
                             outputChannelIndex={outputChannelIndex}
-                            outputChannelLabel={
-                                getCustomName(
-                                    `outputs.${outputId}.channels.${outputChannelIndex}`
-                                ) || outputChannel.label
-                            }
-                            inputName={
-                                inputId === null
-                                    ? 'Unrouted'
-                                    : getCustomName(`inputs.${inputId}.name`) ||
-                                      inputName
-                            }
+                            outputChannelLabel={outputChannelLabel}
+                            inputName={inputDisplayName}
                             inputChannelIndex={inputChannelIndex}
-                            inputChannelLabel={
-                                inputChannel &&
-                                (getCustomName(
-                                    `inputs.${inputId}.channels.${inputChannelIndex}`
-                                ) ||
-                                    inputChannel.label)
-                            }
+                            inputChannelLabel={inputChannelLabel}
                             constraintWarning={constraintWarning}
                         />
                     )
@@ -939,6 +934,11 @@ const ChannelMappingCell = ({
                 onPointerLeave={() => cellTip.current.close()}
             >
                 <MatrixButton
+                    aria-label={`${inputDisplayName}${
+                        inputChannelLabel ? ` - ${inputChannelLabel}` : ''
+                    } to ${outputDisplayName}${
+                        outputChannelLabel ? ` - ${outputChannelLabel}` : ''
+                    }`}
                     disabled={mappingDisabled}
                     onClick={() =>
                         handleMap(

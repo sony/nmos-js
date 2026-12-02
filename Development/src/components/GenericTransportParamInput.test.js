@@ -8,11 +8,7 @@ const renderParam = value =>
         initialValues: { param: value },
     });
 
-// the select has no id, so its label does not name it
-const typeSelect = () =>
-    screen
-        .getByText('Type', { selector: 'label' })
-        .parentElement.querySelector('[role="button"]');
+const typeSelect = () => screen.getByRole('button', { name: /^Type/ });
 
 const chooseType = type => {
     fireEvent.mouseDown(typeSelect());

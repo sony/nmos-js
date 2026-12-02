@@ -11,7 +11,7 @@ const renderModeInput = mode =>
     );
 
 const choose = dataValue => {
-    fireEvent.mouseDown(screen.getByRole('button'));
+    fireEvent.mouseDown(screen.getByRole('button', { name: /^Mode/ }));
     fireEvent.click(document.querySelector(`li[data-value="${dataValue}"]`));
 };
 
@@ -43,7 +43,9 @@ describe('ActivationModeInput', () => {
         window.localStorage.setItem(FRIENDLY_PARAMETERS, String(friendly));
         renderModeInput('activate_immediate');
 
-        expect(screen.getByRole('button')).toHaveTextContent(shown);
+        expect(screen.getByRole('button', { name: /^Mode/ })).toHaveTextContent(
+            shown
+        );
     });
 });
 

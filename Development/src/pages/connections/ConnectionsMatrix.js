@@ -566,6 +566,9 @@ const MatrixDot = ({
             onPointerLeave={() => cellTip.current.close()}
         >
             <MatrixButton
+                aria-label={`${sender.label || sender.id} to ${
+                    receiver.label || receiver.id
+                }`}
                 checked={checked}
                 constraintWarning={Boolean(warning)}
                 disabled={noConnectionApi}

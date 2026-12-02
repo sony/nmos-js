@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, CardContent, IconButton, Typography } from '@mui/material';
+import { Box, Card, CardContent, IconButton, Typography } from '@mui/material';
 import { Labeled, useNotify, useRecordContext } from 'react-admin';
 import copy from 'clipboard-copy';
 import get from 'lodash/get';
@@ -19,7 +19,7 @@ const TransportFileViewer = ({ endpoint, typeEndpoint, ...props }) => {
     if (!data) {
         return (
             <Labeled label="Transport File Data">
-                <span />
+                <Box component="span" />
             </Labeled>
         );
     }

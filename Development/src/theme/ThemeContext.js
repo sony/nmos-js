@@ -53,6 +53,22 @@ export const AppThemeProvider = ({ children }) => {
                 closedWidth: 72,
             },
             components: {
+                // react-admin inputs take their variant and margin from here
+                MuiTextField: {
+                    defaultProps: {
+                        variant: 'filled',
+                        margin: 'dense',
+                    },
+                },
+                MuiTab: {
+                    styleOverrides: {
+                        root: ({ theme }) => ({
+                            [theme.breakpoints.up('sm')]: {
+                                minWidth: 160,
+                            },
+                        }),
+                    },
+                },
                 MuiAlert: {
                     styleOverrides: {
                         // MUI's standardInfo uses darken(info, 0.9) fill in

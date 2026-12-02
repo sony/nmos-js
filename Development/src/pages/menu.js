@@ -44,6 +44,10 @@ const useStyles = makeStyles(theme => ({
         borderLeftWidth: '3px',
         borderLeftStyle: 'solid',
         borderLeftColor: 'transparent',
+        // wide enough that the closed sidebar shows only the icon
+        '& $icon': {
+            minWidth: 56,
+        },
     },
     active: {
         borderLeftColor: theme.palette.primary.main,

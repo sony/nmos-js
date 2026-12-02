@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
+    Box,
     Button,
     FormControl,
     IconButton,
@@ -100,7 +101,8 @@ export const annotationResourceUrl = async (resource, record) => {
 };
 
 // each field gets the wrapper that SimpleShowLayout gives its own children,
-// so that they are laid out in one column as usual
+// so that they are laid out in one column as usual; Labeled omits the label
+// when its child is a DOM element, so children use Box rather than div
 const AnnotationField = ({ source, children }) => (
     <div className={`ra-field ra-field-${source}`}>
         <Labeled label={labelize(source)}>{children}</Labeled>
@@ -130,7 +132,7 @@ const AnnotationTextInput = ({ name, value, onPatch }) => {
     if (!editing) {
         return (
             <AnnotationField source={name}>
-                <div style={{ display: 'flex', alignItems: 'center' }}>
+                <Box style={{ display: 'flex', alignItems: 'center' }}>
                     <Typography style={{ whiteSpace: 'pre-wrap' }}>
                         {value}
                     </Typography>
@@ -155,7 +157,7 @@ const AnnotationTextInput = ({ name, value, onPatch }) => {
                             </IconButton>
                         </span>
                     </Tooltip>
-                </div>
+                </Box>
             </AnnotationField>
         );
     }
@@ -255,7 +257,7 @@ const AnnotationTagsInput = ({ tags, onPatch }) => {
 
     return (
         <AnnotationField source="tags">
-            <div>
+            <Box>
                 <Table size="small" style={{ width: 'auto' }}>
                     <TableHead>
                         <TableRow>
@@ -486,7 +488,7 @@ const AnnotationTagsInput = ({ tags, onPatch }) => {
                         </TableRow>
                     </TableFooter>
                 </Table>
-            </div>
+            </Box>
         </AnnotationField>
     );
 };

@@ -54,7 +54,7 @@ const DeleteButton = ({
     const location = useLocation();
     // the callbacks are given to the hook rather than to deleteOne, since
     // deleting from a list unmounts this button before the call returns
-    const [deleteOne, { isLoading }] = useDelete(
+    const [deleteOne, { isPending }] = useDelete(
         resource,
         { id, previousData: record },
         {
@@ -86,7 +86,7 @@ const DeleteButton = ({
             className={
                 variant === 'contained' ? classes.contained : classes.text
             }
-            disabled={isLoading}
+            disabled={isPending}
             onClick={() => deleteOne()}
             label="Delete"
             variant={variant}

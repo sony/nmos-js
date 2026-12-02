@@ -1,5 +1,5 @@
-import { useRef } from 'react';
-import { useQuery } from 'react-query';
+import { useEffect, useRef } from 'react';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useDataProvider, useNotify, useResourceContext } from 'react-admin';
 import isEqual from 'lodash/isEqual';
 import useDebounce from './useDebounce';
@@ -30,23 +30,25 @@ const useGetList = props => {
         data: response,
         error,
         isFetching,
-        isLoading,
-    } = useQuery(
-        [resource, 'getList', payload],
-        () => dataProvider.getList(resource, payload),
-        {
-            keepPreviousData: true,
-            refetchOnWindowFocus: false,
-            retry: false,
-            onError: error =>
-                notify(
-                    typeof error === 'string'
-                        ? error
-                        : error.message || 'ra.notification.http_error',
-                    { type: 'warning' }
-                ),
+        isPending,
+    } = useQuery({
+        queryKey: [resource, 'getList', payload],
+        queryFn: () => dataProvider.getList(resource, payload),
+        placeholderData: keepPreviousData,
+        refetchOnWindowFocus: false,
+        retry: false,
+    });
+
+    useEffect(() => {
+        if (error) {
+            notify(
+                typeof error === 'string'
+                    ? error
+                    : error.message || 'ra.notification.http_error',
+                { type: 'warning' }
+            );
         }
-    );
+    }, [error, notify]);
 
     const data = (!error && response && response.data) || [];
     return {
@@ -54,7 +56,7 @@ const useGetList = props => {
         error: error || null,
         ids: data.map(record => record.id),
         loading: isFetching,
-        loaded: !isLoading,
+        loaded: !isPending,
         pagination: response && !error ? response.pagination : undefined,
         resource,
         total: response && !error ? response.total : undefined,

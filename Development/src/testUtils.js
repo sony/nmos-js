@@ -1,7 +1,6 @@
 import React from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
-import { Route, Routes } from 'react-router-dom';
-import { createHashHistory } from 'history';
+import { HashRouter, Route, Routes } from 'react-router-dom';
 import {
     AdminContext,
     Notification,
@@ -34,25 +33,25 @@ export const renderInForm = (ui, { initialValues } = {}) => {
 };
 
 // a data provider over records keyed by resource and id; an update returns
-// the data it was given
+// the data it was given. The reads are not mocks, because react-admin batches
+// getMany on a timer that can fire after the test, once jest has reset them.
 export const recordsDataProvider = records => ({
-    getOne: jest.fn((resource, { id }) => {
+    getOne: (resource, { id }) => {
         const record = get(records, [resource, id]);
         return record
             ? Promise.resolve({ data: record })
             : Promise.reject(new Error(`No ${resource} ${id}`));
-    }),
-    getMany: jest.fn((resource, { ids }) =>
+    },
+    getMany: (resource, { ids }) =>
         Promise.resolve({
             data: ids.map(id => get(records, [resource, id])).filter(Boolean),
-        })
-    ),
-    getManyReference: jest.fn((resource, { target, id }) => {
+        }),
+    getManyReference: (resource, { target, id }) => {
         const data = Object.values(get(records, resource, {})).filter(
             record => get(record, target) === id
         );
         return Promise.resolve({ data, total: data.length });
-    }),
+    },
     getList: jest.fn(resource => {
         const data = Object.values(get(records, resource, {}));
         return Promise.resolve({ data, total: data.length });
@@ -68,9 +67,9 @@ export const renderWithAdmin = (
     ui,
     { dataProvider = {}, initialPath = '/', resources = [] } = {}
 ) => {
-    // some components read window.location rather than the router
+    // some components read window.location rather than the router, so the
+    // router keeps the path in its hash, as <Admin> does
     window.history.replaceState(null, '', `#${initialPath}`);
-    const history = createHashHistory();
     const store = memoryStore();
     const definitions = Object.fromEntries(
         resources.map(resource => [
@@ -86,29 +85,36 @@ export const renderWithAdmin = (
     );
     const AdminWrapper = ({ children }) => (
         <AppThemeProvider>
-            <AdminContext
-                dataProvider={dataProvider}
-                history={history}
-                i18nProvider={defaultI18nProvider}
-                store={store}
-            >
-                <ResourceDefinitionContextProvider definitions={definitions}>
-                    <Routes>
-                        {resources.map(resource => (
-                            <Route
-                                key={resource.name}
-                                path={`/${resource.name}/*`}
-                                element={<Resource {...resource} />}
-                            />
-                        ))}
-                        <Route path="*" element={null} />
-                    </Routes>
-                    {children}
-                    <Notification />
-                </ResourceDefinitionContextProvider>
-            </AdminContext>
+            <HashRouter>
+                <AdminContext
+                    dataProvider={dataProvider}
+                    i18nProvider={defaultI18nProvider}
+                    store={store}
+                >
+                    <ResourceDefinitionContextProvider
+                        definitions={definitions}
+                    >
+                        <Routes>
+                            {resources.map(resource => (
+                                <Route
+                                    key={resource.name}
+                                    path={`/${resource.name}/*`}
+                                    element={<Resource {...resource} />}
+                                />
+                            ))}
+                            <Route path="*" element={null} />
+                        </Routes>
+                        {children}
+                        <Notification />
+                    </ResourceDefinitionContextProvider>
+                </AdminContext>
+            </HashRouter>
         </AppThemeProvider>
     );
     const result = render(ui, { wrapper: AdminWrapper });
-    return { ...result, getLocation: () => history.location };
+    return {
+        ...result,
+        getLocation: () =>
+            new URL(window.location.hash.slice(1), window.location.origin),
+    };
 };

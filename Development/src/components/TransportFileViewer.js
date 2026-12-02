@@ -1,12 +1,13 @@
 import React from 'react';
-import { Card, CardContent, IconButton, Typography } from '@material-ui/core';
-import { Labeled, useNotify } from 'react-admin';
+import { Card, CardContent, IconButton, Typography } from '@mui/material';
+import { Labeled, useNotify, useRecordContext } from 'react-admin';
 import copy from 'clipboard-copy';
 import get from 'lodash/get';
 import { ContentCopyIcon, RuleIcon } from '../icons';
 import { buildSdpokerLaunchUrl } from '../settings';
 
 const TransportFileViewer = ({ endpoint, typeEndpoint, ...props }) => {
+    const record = useRecordContext(props);
     const notify = useNotify();
     const handleCopy = () => {
         copy(data).then(() => {
@@ -14,7 +15,7 @@ const TransportFileViewer = ({ endpoint, typeEndpoint, ...props }) => {
         });
     };
 
-    const data = get(props.record, endpoint);
+    const data = get(record, endpoint);
     if (!data) {
         return (
             <Labeled label="Transport File Data">
@@ -26,7 +27,7 @@ const TransportFileViewer = ({ endpoint, typeEndpoint, ...props }) => {
     // SDPoker gets the SDP itself, because a Receiver's transport file has no
     // address of its own
     const sdpoker_href =
-        get(props.record, typeEndpoint) === 'application/sdp'
+        get(record, typeEndpoint) === 'application/sdp'
             ? buildSdpokerLaunchUrl(data)
             : null;
 
@@ -38,6 +39,7 @@ const TransportFileViewer = ({ endpoint, typeEndpoint, ...props }) => {
                         onClick={handleCopy}
                         style={{ float: 'right' }}
                         title="Copy"
+                        size="large"
                     >
                         <ContentCopyIcon fontSize="small" />
                     </IconButton>
@@ -49,6 +51,7 @@ const TransportFileViewer = ({ endpoint, typeEndpoint, ...props }) => {
                             style={{ float: 'right' }}
                             title={`Validate with SDPoker\n${sdpoker_href.split('#')[0]}`}
                             aria-label="Validate with SDPoker"
+                            size="large"
                         >
                             <RuleIcon fontSize="small" />
                         </IconButton>

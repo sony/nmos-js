@@ -22,17 +22,16 @@ export const SubscriptionsShow = props => {
     const controllerProps = useShowController(props);
     return (
         <ShowContextProvider value={controllerProps}>
-            <SubscriptionsShowView {...props} />
+            <SubscriptionsShowView />
         </ShowContextProvider>
     );
 };
 
-const SubscriptionsShowView = props => {
+const SubscriptionsShowView = () => {
     const record = useRecordContext();
     return (
         <>
             <ShowView
-                {...props}
                 title={<ResourceTitle />}
                 actions={<ResourceShowActions />}
             >
@@ -54,9 +53,8 @@ const SubscriptionsShowView = props => {
                 </SimpleShowLayout>
             </ShowView>
             {get(record, 'id') && (
-                // Toolbar will override the DeleteButton resource prop
-                <Toolbar resource="subscriptions" style={{ marginTop: 0 }}>
-                    <DeleteButton id={get(record, 'id')} />
+                <Toolbar style={{ marginTop: 0 }}>
+                    <DeleteButton id={get(record, 'id')} record={record} />
                 </Toolbar>
             )}
         </>

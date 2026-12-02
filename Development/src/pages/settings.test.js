@@ -29,7 +29,7 @@ const renderSettings = () =>
 const openTab = name => fireEvent.click(screen.getByRole('tab', { name }));
 
 const chooseOption = (selectLabel, optionName) => {
-    fireEvent.mouseDown(screen.getByRole('button', { name: selectLabel }));
+    fireEvent.mouseDown(screen.getByRole('combobox', { name: selectLabel }));
     fireEvent.click(
         within(screen.getByRole('listbox')).getByRole('option', {
             name: optionName,

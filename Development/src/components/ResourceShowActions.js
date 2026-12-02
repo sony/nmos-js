@@ -1,12 +1,21 @@
 import React from 'react';
-import { ListButton, TopToolbar } from 'react-admin';
+import {
+    ListButton,
+    TopToolbar,
+    useRecordContext,
+    useResourceContext,
+} from 'react-admin';
 import RawButton from './RawButton';
 
-const ResourceShowActions = ({ basePath, data, resource }) => (
-    <TopToolbar>
-        {data ? <RawButton record={data} resource={resource} /> : null}
-        <ListButton title={'Return to ' + basePath} basePath={basePath} />
-    </TopToolbar>
-);
+const ResourceShowActions = () => {
+    const record = useRecordContext();
+    const resource = useResourceContext();
+    return (
+        <TopToolbar>
+            {record ? <RawButton record={record} resource={resource} /> : null}
+            <ListButton title={'Return to /' + resource} />
+        </TopToolbar>
+    );
+};
 
 export default ResourceShowActions;

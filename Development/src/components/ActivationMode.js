@@ -5,9 +5,10 @@ import {
     TextField,
     Tooltip,
     Typography,
-} from '@material-ui/core';
-import { useTheme } from '@material-ui/core/styles';
-import { useField } from 'react-final-form';
+} from '@mui/material';
+import { useTheme } from '@mui/material/styles';
+import { useController } from 'react-hook-form';
+import { useRecordContext } from 'react-admin';
 import get from 'lodash/get';
 import HintTypography from './HintTypography';
 import { FRIENDLY_PARAMETERS, useJSONSetting } from '../settings';
@@ -26,9 +27,10 @@ export const activationModeChoices = friendly =>
 
 // Null is blank. A known mode shows its friendly name or the enum value,
 // with the other in the tooltip, following the Friendly Names setting.
-export const ActivationModeField = ({ record, source }) => {
+export const ActivationModeField = props => {
+    const record = useRecordContext(props);
     const [friendlyFirst] = useJSONSetting(FRIENDLY_PARAMETERS, false);
-    const value = get(record, source);
+    const value = get(record, props.source);
     const label = ACTIVATION_MODES[value];
     if (!label) {
         return <Typography variant="body2">{value || ''}</Typography>;
@@ -41,9 +43,6 @@ export const ActivationModeField = ({ record, source }) => {
         </Tooltip>
     );
 };
-ActivationModeField.defaultProps = {
-    addLabel: true,
-};
 
 export const ActivationModeInput = ({
     source,
@@ -53,13 +52,10 @@ export const ActivationModeInput = ({
 }) => {
     const theme = useTheme();
     const [friendlyFirst] = useJSONSetting(FRIENDLY_PARAMETERS, false);
+    // This menu always offers null, so the input is given JSON null.
     const {
-        input: { value, onChange, onBlur, onFocus },
-    } = useField(source, {
-        // This menu always offers null, so the input is given JSON null.
-        allowNull: true,
-        parse: value => value,
-    });
+        field: { value, onChange, onBlur },
+    } = useController({ name: source });
     return (
         <TextField
             id={source}
@@ -82,7 +78,6 @@ export const ActivationModeInput = ({
                 onChange(event.target.value === '' ? null : event.target.value)
             }
             onBlur={onBlur}
-            onFocus={onFocus}
         >
             {activationModeChoices(friendlyFirst).map(mode => (
                 <MenuItem key={mode.id} value={mode.id}>

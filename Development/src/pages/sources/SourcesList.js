@@ -7,7 +7,7 @@ import {
     TableCell,
     TableHead,
     TableRow,
-} from '@material-ui/core';
+} from '@mui/material';
 import { Loading, ShowButton, Title } from 'react-admin';
 import FilterPanel, {
     AutocompleteFilter,
@@ -99,7 +99,7 @@ const SourcesList = props => {
                                             style={{
                                                 textTransform: 'none',
                                             }}
-                                            basePath="/sources"
+                                            resource="sources"
                                             record={item}
                                             label={item.label}
                                         />

@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { useTheme } from '@material-ui/styles';
+import { useTheme } from '@mui/styles';
 import { AppThemeProvider, ThemeContext } from './ThemeContext';
 
 const ThemeConsumer = () => {
@@ -8,7 +8,7 @@ const ThemeConsumer = () => {
     const theme = useTheme();
     return (
         <button onClick={toggleTheme}>
-            {`${themeType} ${theme.palette.type} ${theme.sidebar.width}`}
+            {`${themeType} ${theme.palette.mode} ${theme.sidebar.width}`}
         </button>
     );
 };

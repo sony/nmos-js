@@ -8,13 +8,13 @@ import {
     TableCell,
     TableHead,
     TableRow,
-} from '@material-ui/core';
+} from '@mui/material';
 import {
     Loading,
     ReferenceField,
     TextField,
-    TitleForRecord,
-    linkToRecord,
+    Title,
+    useCreatePath,
 } from 'react-admin';
 import get from 'lodash/get';
 import useGetList from '../../components/useGetList';
@@ -43,7 +43,8 @@ import {
     useJSONSetting,
 } from '../../settings';
 
-const ConnectionManagementTab = ({ receiverData, basePath }) => {
+const ConnectionManagementTab = ({ receiverData }) => {
+    const createPath = useCreatePath();
     const baseFilter = useMemo(() => {
         let transport = get(receiverData, 'transport');
         // Transport URNs use the following construction:
@@ -82,7 +83,6 @@ const ConnectionManagementTab = ({ receiverData, basePath }) => {
     const [filter, setFilter] = useJSONSetting('Connect Filter');
     const [paginationURL, setPaginationURL] = useState(null);
     const { data, loaded, pagination } = useGetList({
-        basePath,
         filter: useMemo(
             () => ({ ...baseFilter, ...filter }),
             [baseFilter, filter]
@@ -99,10 +99,7 @@ const ConnectionManagementTab = ({ receiverData, basePath }) => {
 
     return (
         <>
-            <TitleForRecord
-                record={receiverData}
-                title={<ResourceTitle record={receiverData} />}
-            />
+            <Title title={<ResourceTitle record={receiverData} />} />
             <Card>
                 <CardContent>
                     <FilterPanel
@@ -191,14 +188,15 @@ const ConnectionManagementTab = ({ receiverData, basePath }) => {
                                 >
                                     <TableCell component="th" scope="row">
                                         {
-                                            // Using linkToRecord because ReferenceField will
+                                            // Using createPath because ReferenceField will
                                             // make a new unnecessary network request
                                         }
                                         <Link
-                                            to={`${linkToRecord(
-                                                '/senders',
-                                                item.id
-                                            )}/show`}
+                                            to={createPath({
+                                                resource: 'senders',
+                                                id: item.id,
+                                                type: 'show',
+                                            })}
                                             style={{
                                                 textDecoration: 'none',
                                             }}
@@ -225,7 +223,6 @@ const ConnectionManagementTab = ({ receiverData, basePath }) => {
                                     <TableCell>
                                         <ReferenceField
                                             record={item}
-                                            basePath="/flows"
                                             label="Flow"
                                             source="flow_id"
                                             reference="flows"
@@ -237,7 +234,6 @@ const ConnectionManagementTab = ({ receiverData, basePath }) => {
                                     <TableCell>
                                         <ReferenceField
                                             record={item}
-                                            basePath="/flows"
                                             label="Format"
                                             source="flow_id"
                                             reference="flows"
@@ -253,7 +249,6 @@ const ConnectionManagementTab = ({ receiverData, basePath }) => {
                                         <TableCell>
                                             <ReferenceField
                                                 record={item}
-                                                basePath="/flows"
                                                 label="Media Type"
                                                 source="flow_id"
                                                 reference="flows"
@@ -267,7 +262,6 @@ const ConnectionManagementTab = ({ receiverData, basePath }) => {
                                         <TableCell>
                                             <ReferenceField
                                                 record={item}
-                                                basePath="/flows"
                                                 label="Event Type"
                                                 source="flow_id"
                                                 reference="flows"

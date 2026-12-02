@@ -1,16 +1,16 @@
-import React, { forwardRef, useEffect } from 'react';
-import { NavLink, useHistory } from 'react-router-dom';
+import React, { forwardRef } from 'react';
+import { NavLink } from 'react-router-dom';
 import {
     Divider,
     ListItemIcon,
     ListItemText,
     MenuItem,
     MenuList,
-} from '@material-ui/core';
-import HomeIcon from '@material-ui/icons/Home';
-import GridOnIcon from '@material-ui/icons/GridOnSharp';
-import SettingsIcon from '@material-ui/icons/Settings';
-import { makeStyles } from '@material-ui/styles';
+} from '@mui/material';
+import HomeIcon from '@mui/icons-material/Home';
+import GridOnIcon from '@mui/icons-material/GridOnSharp';
+import SettingsIcon from '@mui/icons-material/Settings';
+import { makeStyles } from '@mui/styles';
 
 import {
     DeviceIcon,
@@ -26,9 +26,17 @@ import {
 
 import labelize from '../components/labelize';
 
-const NavLinkRef = forwardRef((props, ref) => (
-    <NavLink innerRef={ref} {...props} />
-));
+const NavLinkRef = forwardRef(
+    ({ activeClassName, className, ...props }, ref) => (
+        <NavLink
+            ref={ref}
+            className={({ isActive }) =>
+                isActive ? `${className} ${activeClassName}` : className
+            }
+            {...props}
+        />
+    )
+);
 
 const useStyles = makeStyles(theme => ({
     root: {
@@ -67,19 +75,9 @@ const CustomMenuItem = ({ to, icon, label = labelize(to), ...props }) => {
 };
 
 const CustomMenu = () => {
-    const history = useHistory();
-    useEffect(() => {
-        history.block(
-            (location, action) =>
-                !(
-                    action === 'PUSH' &&
-                    location.pathname === history.location.pathname
-                )
-        );
-    }, [history]);
     return (
         <MenuList>
-            <CustomMenuItem to={'/'} exact icon={<HomeIcon />} label={'Home'} />
+            <CustomMenuItem to={'/'} end icon={<HomeIcon />} label={'Home'} />
             <CustomMenuItem to={'/settings'} icon={<SettingsIcon />} />
             <Divider />
             <CustomMenuItem to={'/nodes'} icon={<NodeIcon />} />

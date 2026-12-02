@@ -8,10 +8,10 @@ import {
     TableRow,
     Tooltip,
     Typography,
-    withStyles,
-} from '@material-ui/core';
-import ClearIcon from '@material-ui/icons/Clear';
-import DoneIcon from '@material-ui/icons/Done';
+} from '@mui/material';
+import withStyles from '@mui/styles/withStyles';
+import ClearIcon from '@mui/icons-material/Clear';
+import DoneIcon from '@mui/icons-material/Done';
 import {
     ReferenceField,
     ReferenceManyField,
@@ -267,7 +267,7 @@ const TooltipDivider = withStyles({
 const ConstraintWarning = withStyles(theme => ({
     root: {
         color:
-            theme.palette.type === 'light'
+            theme.palette.mode === 'light'
                 ? theme.palette.warning.dark
                 : theme.palette.warning.light,
     },
@@ -501,7 +501,6 @@ const MappingHeadTooltip = ({ title, ...props }) => {
         <Tooltip
             open={open}
             disableHoverListener={tooltipModal}
-            interactive
             title={
                 <ClickAwayListener onClickAway={handleClickAway}>
                     <div>{title}</div>
@@ -696,7 +695,6 @@ const OutputSourceTooltip = ({ outputItem }) => (
         {'Source'}
         <ReferenceField
             record={outputItem}
-            basePath="/sources"
             label="Source"
             source="source_id"
             reference="sources"
@@ -707,7 +705,6 @@ const OutputSourceTooltip = ({ outputItem }) => (
         {'Flows'}
         <ReferenceManyField
             record={outputItem}
-            basePath="/flows"
             label="Flows"
             source="source_id"
             reference="flows"
@@ -725,7 +722,6 @@ const OutputSourceTooltip = ({ outputItem }) => (
         {'Senders'}
         <ReferenceManyField
             record={outputItem}
-            basePath="/flows"
             label="Flows"
             source="source_id"
             reference="flows"
@@ -738,7 +734,6 @@ const OutputSourceTooltip = ({ outputItem }) => (
             <SingleFieldList linkType={false}>
                 <ReferenceManyField
                     label="Senders"
-                    basePath="/senders"
                     source="id"
                     target="flow_id"
                     reference="senders"
@@ -773,7 +768,6 @@ const OutputSourceAssociation = ({ outputs, isExpanded }) =>
                     <div style={columnAssociationAnchor(centre)}>
                         <ReferenceField
                             record={outputItem}
-                            basePath="/sources"
                             label="Source"
                             source="source_id"
                             reference="sources"
@@ -804,7 +798,6 @@ const OutputSourceAssociation = ({ outputs, isExpanded }) =>
 const InputParentReferenceField = ({ record, ...props }) => (
     <ReferenceField
         record={record}
-        basePath={`/${record.parent.type}s`}
         label={labelize(record.parent.type)}
         source="parent.id"
         reference={`${record.parent.type}s`}
@@ -1509,7 +1502,6 @@ const OutputSourceAssociationCell = ({
                 <div style={rowAssociationAnchor(centre)}>
                     <ReferenceField
                         record={outputItem}
-                        basePath="/sources"
                         label="Source"
                         source="source_id"
                         reference="sources"

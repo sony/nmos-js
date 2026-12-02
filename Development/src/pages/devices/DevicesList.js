@@ -8,7 +8,7 @@ import {
     TableCell,
     TableHead,
     TableRow,
-} from '@material-ui/core';
+} from '@mui/material';
 import { Loading, ShowButton, Title } from 'react-admin';
 import { get, groupBy, map, uniqBy } from 'lodash';
 import FilterPanel, {
@@ -136,7 +136,7 @@ const DevicesList = props => {
                                             style={{
                                                 textTransform: 'none',
                                             }}
-                                            basePath="/devices"
+                                            resource="devices"
                                             record={item}
                                             label={item.label}
                                         />

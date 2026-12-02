@@ -152,7 +152,7 @@ describe.each(showPages)('$name show', page => {
         const { getLocation } = renderShowPage(page);
         await screen.findByText(page.text);
 
-        fireEvent.click(screen.getByRole('button', { name: 'List' }));
+        fireEvent.click(screen.getByRole('link', { name: 'List' }));
         expect(getLocation().pathname).toBe(`/${page.name}`);
     });
 });

@@ -1,4 +1,5 @@
-import { Tooltip, Typography } from '@material-ui/core';
+import { Tooltip, Typography } from '@mui/material';
+import { useRecordContext } from 'react-admin';
 import { get, map } from 'lodash';
 import HintTypography from './HintTypography';
 import labelize from './labelize';
@@ -91,12 +92,15 @@ export const Parameter = ({ register, value, name }) => {
     }
 };
 
-export const ParameterField = ({ register, record, source, name }) => (
-    <Parameter register={register} value={get(record, source)} name={name} />
-);
-
-ParameterField.defaultProps = {
-    addLabel: true,
+export const ParameterField = props => {
+    const record = useRecordContext(props);
+    return (
+        <Parameter
+            register={props.register}
+            value={get(record, props.source)}
+            name={props.name}
+        />
+    );
 };
 
 // Device Types in the NMOS Parameter Registers

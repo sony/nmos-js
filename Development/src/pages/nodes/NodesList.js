@@ -8,7 +8,7 @@ import {
     TableCell,
     TableHead,
     TableRow,
-} from '@material-ui/core';
+} from '@mui/material';
 import { Loading, ShowButton, Title } from 'react-admin';
 import { get } from 'lodash';
 import FilterPanel, {
@@ -143,7 +143,7 @@ const NodesList = props => {
                                             style={{
                                                 textTransform: 'none',
                                             }}
-                                            basePath="/nodes"
+                                            resource="nodes"
                                             record={item}
                                             label={item.label}
                                         />

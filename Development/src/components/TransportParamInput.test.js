@@ -16,7 +16,7 @@ const renderEnum = (initial, choices, extra) =>
     );
 
 const openMenu = () => {
-    fireEvent.mouseDown(document.querySelector('[role="button"]'));
+    fireEvent.mouseDown(document.querySelector('[role="combobox"]'));
     return Array.from(
         document.querySelector('[role="listbox"]').children,
         item =>
@@ -73,7 +73,7 @@ describe('TransportParamInput enum', () => {
         expect(openMenu()).toEqual(['1D', '2D', 'separator', '']);
         clickChoice('');
         expect(getValues().mode).toBe(null);
-        expect(document.querySelector('[role="button"]').textContent).toBe(
+        expect(document.querySelector('[role="combobox"]').textContent).toBe(
             'null'
         );
     });

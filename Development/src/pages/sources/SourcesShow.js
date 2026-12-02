@@ -12,6 +12,7 @@ import {
     TextField,
     TopToolbar,
     useRecordContext,
+    useResourceContext,
     useShowController,
 } from 'react-admin';
 import get from 'lodash/get';
@@ -29,12 +30,16 @@ import TAIField from '../../components/TAIField';
 import UnsortableDatagrid from '../../components/UnsortableDatagrid';
 import { queryVersion } from '../../settings';
 
-const SourcesShowActions = ({ basePath, data, resource }) => (
-    <TopToolbar title={<ResourceTitle />}>
-        {data ? <RawButton record={data} resource={resource} /> : null}
-        <ListButton title={'Return to ' + basePath} basePath={basePath} />
-    </TopToolbar>
-);
+const SourcesShowActions = () => {
+    const record = useRecordContext();
+    const resource = useResourceContext();
+    return (
+        <TopToolbar title={<ResourceTitle />}>
+            {record ? <RawButton record={record} resource={resource} /> : null}
+            <ListButton title={'Return to /' + resource} />
+        </TopToolbar>
+    );
+};
 
 export const SourcesShow = props => {
     const controllerProps = useShowController(props);

@@ -1,7 +1,7 @@
 import React from 'react';
-import { useFormState } from 'react-final-form';
-import { Button, Tooltip } from '@material-ui/core';
-import { Toolbar } from 'react-admin';
+import { useWatch } from 'react-hook-form';
+import { Button, Tooltip } from '@mui/material';
+import { Toolbar, useRecordContext } from 'react-admin';
 import get from 'lodash/get';
 import {
     ActivateImmediateIcon,
@@ -11,8 +11,9 @@ import {
 } from '../icons';
 import { CONNECTION_API_NOT_AVAILABLE } from './controlApiMessages';
 
-const ConnectionEditToolbar = ({ handleSubmitWithRedirect, record }) => {
-    const formState = useFormState().values;
+const ConnectionEditToolbar = () => {
+    const formState = useWatch();
+    const record = useRecordContext();
     const unavailable = get(record, '$connectionAPI') === null;
     const buttonProps = (() => {
         if (get(formState, '$staged.activation.activation_time')) {
@@ -33,7 +34,7 @@ const ConnectionEditToolbar = ({ handleSubmitWithRedirect, record }) => {
     })();
     const button = (
         <Button
-            onClick={() => handleSubmitWithRedirect()}
+            type="submit"
             variant="contained"
             color="primary"
             disabled={

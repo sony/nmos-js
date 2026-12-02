@@ -11,7 +11,7 @@ import {
     TextField,
     useShowController,
 } from 'react-admin';
-import LinkIcon from '@material-ui/icons/Link';
+import LinkIcon from '@mui/icons-material/Link';
 import LinkChipField from '../../components/LinkChipField';
 import ItemArrayField from '../../components/ItemArrayField';
 import AnnotationFields, {

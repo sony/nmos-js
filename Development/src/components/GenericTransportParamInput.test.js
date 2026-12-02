@@ -8,7 +8,7 @@ const renderParam = value =>
         initialValues: { param: value },
     });
 
-const typeSelect = () => screen.getByRole('button', { name: /^Type/ });
+const typeSelect = () => screen.getByRole('combobox', { name: /^Type/ });
 
 const chooseType = type => {
     fireEvent.mouseDown(typeSelect());

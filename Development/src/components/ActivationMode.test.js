@@ -1,7 +1,7 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { FRIENDLY_PARAMETERS } from '../settings';
-import { renderInForm } from '../testUtils';
+import { renderInForm, renderWithTheme } from '../testUtils';
 import { ActivationModeField, ActivationModeInput } from './ActivationMode';
 
 const renderModeInput = mode =>
@@ -11,7 +11,7 @@ const renderModeInput = mode =>
     );
 
 const choose = dataValue => {
-    fireEvent.mouseDown(screen.getByRole('button', { name: /^Mode/ }));
+    fireEvent.mouseDown(screen.getByRole('combobox', { name: /^Mode/ }));
     fireEvent.click(document.querySelector(`li[data-value="${dataValue}"]`));
 };
 
@@ -43,9 +43,9 @@ describe('ActivationModeInput', () => {
         window.localStorage.setItem(FRIENDLY_PARAMETERS, String(friendly));
         renderModeInput('activate_immediate');
 
-        expect(screen.getByRole('button', { name: /^Mode/ })).toHaveTextContent(
-            shown
-        );
+        expect(
+            screen.getByRole('combobox', { name: /^Mode/ })
+        ).toHaveTextContent(shown);
     });
 });
 
@@ -57,7 +57,7 @@ describe('ActivationModeField', () => {
         'with friendly names %s shows %s with %s in the tooltip',
         async (friendly, shown, tooltip) => {
             window.localStorage.setItem(FRIENDLY_PARAMETERS, String(friendly));
-            render(
+            renderWithTheme(
                 <ActivationModeField
                     record={{ mode: 'activate_immediate' }}
                     source="mode"
@@ -73,7 +73,7 @@ describe('ActivationModeField', () => {
     );
 
     it('shows an unknown mode as it is', () => {
-        render(
+        renderWithTheme(
             <ActivationModeField record={{ mode: 'other' }} source="mode" />
         );
 

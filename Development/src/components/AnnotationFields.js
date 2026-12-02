@@ -12,14 +12,14 @@ import {
     TextField,
     Tooltip,
     Typography,
-    makeStyles,
-} from '@material-ui/core';
+} from '@mui/material';
+import makeStyles from '@mui/styles/makeStyles';
 import { get, has } from 'lodash';
-import AddCircleOutlineIcon from '@material-ui/icons/AddCircleOutline';
-import CloseIcon from '@material-ui/icons/Close';
-import DeleteIcon from '@material-ui/icons/Delete';
-import EditIcon from '@material-ui/icons/Edit';
-import PublishIcon from '@material-ui/icons/Publish';
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
+import CloseIcon from '@mui/icons-material/Close';
+import DeleteIcon from '@mui/icons-material/Delete';
+import EditIcon from '@mui/icons-material/Edit';
+import PublishIcon from '@mui/icons-material/Publish';
 import {
     Labeled,
     TextField as ReadOnlyTextField,
@@ -190,6 +190,7 @@ const AnnotationTextInput = ({ name, value, onPatch }) => {
                         aria-label={`Save ${name}`}
                         disabled={saving}
                         onClick={() => patch(draft)}
+                        size="large"
                     >
                         <PublishIcon />
                     </IconButton>
@@ -201,6 +202,7 @@ const AnnotationTextInput = ({ name, value, onPatch }) => {
                         aria-label={`Cancel editing ${name}`}
                         disabled={saving}
                         onClick={() => setEditing(false)}
+                        size="large"
                     >
                         <CloseIcon />
                     </IconButton>
@@ -537,7 +539,7 @@ const AnnotationFields = ({ children, register = TAGS }) => {
                 body: JSON.stringify(body),
             });
             setAnnotation(response.json);
-            notify('Annotation updated', 'info');
+            notify('Annotation updated', { type: 'info' });
             return true;
         } catch (error) {
             // e.g. a read-only tag is rejected with 500 and says why
@@ -551,7 +553,7 @@ const AnnotationFields = ({ children, register = TAGS }) => {
                           .filter(Boolean)
                           .join(' - ')
                     : error.message || error.toString(),
-                'warning'
+                { type: 'warning' }
             );
             return false;
         }

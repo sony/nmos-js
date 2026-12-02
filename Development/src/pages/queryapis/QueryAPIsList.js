@@ -7,7 +7,7 @@ import {
     TableCell,
     TableHead,
     TableRow,
-} from '@material-ui/core';
+} from '@mui/material';
 import { Loading, ShowButton, Title } from 'react-admin';
 import FilterPanel, { StringFilter } from '../../components/FilterPanel';
 import ListActions from '../../components/ListActions';
@@ -66,7 +66,7 @@ const QueryAPIsList = props => {
                                             style={{
                                                 textTransform: 'none',
                                             }}
-                                            basePath="/queryapis"
+                                            resource="queryapis"
                                             record={item}
                                             label={item.name}
                                         />

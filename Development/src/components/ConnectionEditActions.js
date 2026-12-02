@@ -1,9 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ShowButton, TopToolbar } from 'react-admin';
-import { useTheme } from '@material-ui/styles';
+import { Button, TopToolbar } from 'react-admin';
+import { useTheme } from '@mui/styles';
+import ShowIcon from '@mui/icons-material/RemoveRedEye';
 
-export default function ConnectionEditActions({ basePath, id }) {
+export default function ConnectionEditActions({ showPath }) {
     const theme = useTheme();
     return (
         <TopToolbar
@@ -17,11 +18,9 @@ export default function ConnectionEditActions({ basePath, id }) {
                 minHeight: theme.spacing(5),
             }}
         >
-            <ShowButton
-                label={'Show'}
-                component={Link}
-                to={`${basePath}/${id}/show/staged`}
-            />
+            <Button label={'Show'} component={Link} to={`${showPath}/staged`}>
+                <ShowIcon />
+            </Button>
         </TopToolbar>
     );
 }

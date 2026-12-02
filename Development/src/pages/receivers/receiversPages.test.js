@@ -154,7 +154,7 @@ describe('ReceiversShow', () => {
             expect(tab(label)).toHaveAttribute('aria-disabled', 'true');
         }
         expect(
-            screen.queryByRole('button', { name: 'Edit' })
+            screen.queryByRole('link', { name: 'Edit' })
         ).not.toBeInTheDocument();
     });
 
@@ -165,7 +165,7 @@ describe('ReceiversShow', () => {
         const { getLocation } = renderReceivers('/receivers/receiver-a/show');
         await screen.findByText('Receiver A');
 
-        fireEvent.click(screen.getByRole('button', { name: label }));
+        fireEvent.click(screen.getByRole('link', { name: label }));
         expect(getLocation().pathname).toBe(path);
     });
 });
@@ -253,7 +253,7 @@ describe('ReceiversEdit', () => {
     it('links back to the show tabs', async () => {
         const { getLocation } = await renderEdit();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Show' }));
+        fireEvent.click(screen.getByRole('link', { name: 'Show' }));
         expect(getLocation().pathname).toBe(
             '/receivers/receiver-a/show/staged'
         );

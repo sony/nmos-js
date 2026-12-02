@@ -7,7 +7,7 @@ import {
     TableCell,
     TableHead,
     TableRow,
-} from '@material-ui/core';
+} from '@mui/material';
 import { Loading, ShowButton, Title } from 'react-admin';
 import FilterPanel, {
     AutocompleteFilter,
@@ -108,7 +108,7 @@ const FlowsList = props => {
                                             style={{
                                                 textTransform: 'none',
                                             }}
-                                            basePath="/flows"
+                                            resource="flows"
                                             record={item}
                                             label={item.label}
                                         />

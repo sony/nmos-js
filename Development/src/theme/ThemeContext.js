@@ -1,11 +1,12 @@
 import React from 'react';
-import { ThemeProvider } from '@material-ui/styles';
 import {
-    createMuiTheme,
-    fade,
+    StyledEngineProvider,
+    ThemeProvider,
+    alpha,
+    createTheme,
+    decomposeColor,
     responsiveFontSizes,
-} from '@material-ui/core/styles';
-import { decomposeColor } from '@material-ui/core/styles/colorManipulator';
+} from '@mui/material/styles';
 import { get } from 'lodash';
 import CONFIG from '../config.json';
 import { disabledSetting, useJSONSetting } from '../settings';
@@ -31,6 +32,7 @@ export const AppThemeProvider = ({ children }) => {
             contrastText: '#fff',
         },
     });
+    // the stored setting keeps the Material-UI v4 name for the palette mode
     const [themeState, setThemeState] = useJSONSetting('theme', {
         type: 'light',
     });
@@ -38,46 +40,48 @@ export const AppThemeProvider = ({ children }) => {
     const paletteInput = {
         info: { main: get(themePalette, 'primary.main') },
         ...themePalette,
-        type: themeState.type,
+        mode: themeState.type,
     };
-    const { palette } = createMuiTheme({ palette: paletteInput });
-    const isDark = palette.type === 'dark';
+    const { palette } = createTheme({ palette: paletteInput });
+    const isDark = palette.mode === 'dark';
     const infoInk = isDark ? palette.info.light : palette.info.dark;
     const theme = responsiveFontSizes(
-        createMuiTheme({
+        createTheme({
             palette: paletteInput,
             sidebar: {
                 width: 240,
                 closedWidth: 72,
             },
-            overrides: {
+            components: {
                 MuiAlert: {
-                    // Lab's standardInfo uses darken(info, 0.9) fill in dark
-                    // mode and darken(info, 0.6) text in light mode. Follow
-                    // the palette instead: selected-action alpha for the
-                    // wash, info.light / info.dark for the ink.
-                    standardInfo: {
-                        backgroundColor: fade(
-                            palette.info.main,
-                            alphaOf(palette.action.selected)
-                        ),
-                        color: infoInk,
-                        '& $icon': {
-                            color: isDark ? infoInk : palette.info.main,
-                        },
-                    },
-                },
-                MuiTableCell: {
-                    sizeSmall: {
-                        '&:last-child': {
-                            paddingRight: null,
+                    styleOverrides: {
+                        // MUI's standardInfo uses darken(info, 0.9) fill in
+                        // dark mode and darken(info, 0.6) text in light mode.
+                        // Follow the palette instead: selected-action alpha
+                        // for the wash, info.light / info.dark for the ink.
+                        standardInfo: {
+                            backgroundColor: alpha(
+                                palette.info.main,
+                                alphaOf(palette.action.selected)
+                            ),
+                            color: infoInk,
+                            '& .MuiAlert-icon': {
+                                color: isDark ? infoInk : palette.info.main,
+                            },
                         },
                     },
                 },
                 RaReferenceField: {
-                    link: {
-                        color: null,
-                        textDecoration: null,
+                    styleOverrides: {
+                        root: {
+                            '& .RaReferenceField-link': {
+                                color: 'inherit',
+                                textDecoration: 'none',
+                                '& > *': {
+                                    color: 'inherit',
+                                },
+                            },
+                        },
                     },
                 },
             },
@@ -92,9 +96,11 @@ export const AppThemeProvider = ({ children }) => {
 
     return (
         <ThemeContext.Provider value={{ theme: themeState.type, toggleTheme }}>
-            <ThemeProvider theme={theme}>
-                {React.cloneElement(children, { theme })}
-            </ThemeProvider>
+            <StyledEngineProvider injectFirst>
+                <ThemeProvider theme={theme}>
+                    {React.cloneElement(children, { theme })}
+                </ThemeProvider>
+            </StyledEngineProvider>
         </ThemeContext.Provider>
     );
 };

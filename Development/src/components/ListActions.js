@@ -20,7 +20,8 @@ const ListActions = ({ basePath, hasCreate, url }) => {
             {url && (
                 <Button
                     label={'Raw'}
-                    onClick={() => window.open(url, '_blank')}
+                    href={url}
+                    target="_blank"
                     rel="noopener noreferrer"
                     style={{ float: 'right' }}
                     title={`View raw\n${url}`}

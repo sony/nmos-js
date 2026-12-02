@@ -50,7 +50,8 @@ export default function ConnectionShowActions({ basePath, id, resource }) {
                 <Button
                     label={'Raw'}
                     title={`View raw\n${json_href}`}
-                    onClick={() => window.open(json_href, '_blank')}
+                    href={json_href}
+                    target="_blank"
                     rel="noopener noreferrer"
                 >
                     <JsonIcon />

@@ -1,6 +1,10 @@
+import { TextEncoder } from 'util';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { recordsDataProvider, renderWithAdmin } from '../../testUtils';
 import { SendersEdit, SendersShow } from '.';
+
+// The jsdom test environment has no TextEncoder, which browsers have
+global.TextEncoder = TextEncoder;
 
 const connectionAPI =
     'http://node.local/x-nmos/connection/v1.1/single/senders/sender-a';
@@ -121,12 +125,10 @@ describe('SendersShow', () => {
         ).toBeInTheDocument();
         expect(tab('Transportfile')).toHaveAttribute('aria-selected', 'true');
         expect(
-            screen.getByTitle(new RegExp('^Validate with SDPoker'))
-        ).toHaveAttribute(
-            'href',
-            'https://amwa-tv.github.io/sdpoker/?url=' +
-                encodeURIComponent(`${connectionAPI}/transportfile`)
-        );
+            screen
+                .getByTitle(new RegExp('^Validate with SDPoker'))
+                .getAttribute('href')
+        ).toMatch(/^https:\/\/amwa-tv\.github\.io\/sdpoker\/#sdp=/);
     });
 
     it('disables the Connection API tabs when there is no Connection API', async () => {

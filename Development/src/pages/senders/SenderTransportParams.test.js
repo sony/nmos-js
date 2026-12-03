@@ -1,19 +1,15 @@
 import React from 'react';
-import { Form } from 'react-final-form';
-import arrayMutators from 'final-form-arrays';
-import { cleanup, render } from '@testing-library/react';
+import { RecordContextProvider } from 'react-admin';
+import { screen } from '@testing-library/react';
+import { renderInForm } from '../../testUtils';
 import SenderTransportParamsCardsGrid from './SenderTransportParams';
 
-afterEach(cleanup);
-
 const renderEdit = record =>
-    render(
-        <Form
-            onSubmit={() => {}}
-            mutators={{ ...arrayMutators }}
-            initialValues={record}
-            render={() => <SenderTransportParamsCardsGrid record={record} />}
-        />
+    renderInForm(
+        <RecordContextProvider value={record}>
+            <SenderTransportParamsCardsGrid />
+        </RecordContextProvider>,
+        { initialValues: record }
     );
 
 describe('SenderTransportParamsCardsGrid Edit', () => {
@@ -24,11 +20,11 @@ describe('SenderTransportParamsCardsGrid Edit', () => {
         'urn:x-nmos:transport:mxl',
         undefined,
     ])('renders %s without staged parameters', transportType => {
-        const { queryByText } = renderEdit({
+        renderEdit({
             id: 'sender-a',
             $connectionAPI: null,
             $transporttype: transportType,
         });
-        expect(queryByText('Transport Parameters')).not.toBeNull();
+        expect(screen.getByText('Transport Parameters')).toBeInTheDocument();
     });
 });

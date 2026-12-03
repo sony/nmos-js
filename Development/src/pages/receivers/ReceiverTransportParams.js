@@ -513,17 +513,21 @@ const MXLReceiverEdit = ({ record }) => {
             source="$staged.transport_params"
         >
             <CardFormIterator disableRemove disableAdd>
-                <TransportParamInput
-                    source="mxl_domain_id"
-                    label="MXL Domain ID"
-                    nullable
-                    auto
-                />
-                <TransportParamInput
-                    source="mxl_flow_id"
-                    label="MXL Flow ID"
-                    nullable
-                />
+                {uniqueKeys.includes('mxl_domain_id') && (
+                    <TransportParamInput
+                        source="mxl_domain_id"
+                        label="MXL Domain ID"
+                        nullable
+                        auto
+                    />
+                )}
+                {uniqueKeys.includes('mxl_flow_id') && (
+                    <TransportParamInput
+                        source="mxl_flow_id"
+                        label="MXL Flow ID"
+                        nullable
+                    />
+                )}
                 {params_ext.length !== 0 && <SanitizedDivider />}
                 {params_ext.map(param => (
                     <GenericTransportParamInput

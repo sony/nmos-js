@@ -1,5 +1,6 @@
 import React, { cloneElement, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useIsFetching } from '@tanstack/react-query';
 import { AppBar, UserMenu, useGetIdentity, useRefresh } from 'react-admin';
 import {
     Button,
@@ -91,6 +92,12 @@ const RefreshSelector = () => {
     useEffect(() => {
         setPercentage(0);
     }, [location]);
+    // any refresh, such as the refresh button or a delete, restarts the
+    // countdown
+    const fetching = useIsFetching() > 0;
+    useEffect(() => {
+        if (fetching) setPercentage(0);
+    }, [fetching]);
     const disable = (() => {
         // fields being edited in place, e.g. annotations on a show view
         if (editingCount) return true;

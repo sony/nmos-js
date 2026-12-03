@@ -11,13 +11,15 @@ import {
     useResourceContext,
 } from 'react-admin';
 import get from 'lodash/get';
-import set from 'lodash/set';
 import { useTheme } from '@mui/styles';
 import ConnectionEditActions from '../../components/ConnectionEditActions';
 import ConnectionEditToolbar from '../../components/ConnectionEditToolbar';
 import ResourceTitle from '../../components/ResourceTitle';
 import emphasizedPaper from '../../theme/emphasizedPaper';
-import { ActivationModeInput } from '../../components/ActivationMode';
+import {
+    ActivationModeInput,
+    clearUnscheduledRequestedTime,
+} from '../../components/ActivationMode';
 import TransportParamInput from '../../components/TransportParamInput';
 import SenderTransportParamsCardsGrid from './SenderTransportParams';
 
@@ -81,18 +83,7 @@ const EditStagedTab = ({ showPath }) => (
         title={<ResourceTitle />}
         actions={<Fragment />}
         redirect={`${showPath}/staged`}
-        transform={data => {
-            // a requested time is only sent with a scheduled activation
-            if (
-                ![
-                    'activate_scheduled_relative',
-                    'activate_scheduled_absolute',
-                ].includes(get(data, '$staged.activation.mode'))
-            ) {
-                set(data, '$staged.activation.requested_time', null);
-            }
-            return data;
-        }}
+        transform={clearUnscheduledRequestedTime}
     >
         <SimpleForm toolbar={<ConnectionEditToolbar />}>
             {/* TransportParamInput only so null is indicated the same way as on the transport cards. */}

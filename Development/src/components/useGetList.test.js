@@ -1,5 +1,6 @@
 import React from 'react';
-import { screen, waitFor } from '@testing-library/react';
+import { useDelete } from 'react-admin';
+import { act, screen, waitFor } from '@testing-library/react';
 import { renderWithAdmin } from '../testUtils';
 import useGetList from './useGetList';
 
@@ -103,6 +104,44 @@ describe('useGetList', () => {
 
         await waitFor(() => expect(getList).toHaveBeenCalledTimes(2));
         expect(getList.mock.calls[1][1].filter).toEqual({ label: 'cam' });
+    });
+
+    it('keeps the request details when a record is deleted', async () => {
+        // the first request answers, and any refetch stays in flight, so that
+        // the list shows what the cache holds
+        const getList = jest
+            .fn()
+            .mockResolvedValueOnce(response)
+            .mockReturnValue(new Promise(() => {}));
+        const latest = {};
+        const ListWithDelete = () => {
+            latest.list = useGetList({ resource: 'nodes', filter: {} });
+            [latest.deleteOne] = useDelete();
+            return null;
+        };
+        renderWithAdmin(<ListWithDelete />, {
+            dataProvider: {
+                getList,
+                delete: jest.fn((resource, { id }) =>
+                    Promise.resolve({ data: { id } })
+                ),
+            },
+            resources: [{ name: 'nodes' }],
+        });
+        await waitFor(() => expect(latest.list.url).toBe(response.url));
+
+        const onSuccess = jest.fn();
+        act(() => {
+            latest.deleteOne(
+                'nodes',
+                { id: 'node-a', previousData: response.data[1] },
+                { onSuccess }
+            );
+        });
+        await waitFor(() => expect(onSuccess).toHaveBeenCalled());
+
+        expect(latest.list.url).toBe(response.url);
+        expect(latest.list.pagination).toEqual(response.pagination);
     });
 
     it('reports a failed request and settles on an empty list', async () => {

@@ -10,6 +10,7 @@ import { useTheme } from '@mui/material/styles';
 import { useController } from 'react-hook-form';
 import { useRecordContext } from 'react-admin';
 import get from 'lodash/get';
+import set from 'lodash/set';
 import HintTypography from './HintTypography';
 import { FRIENDLY_PARAMETERS, useJSONSetting } from '../settings';
 
@@ -24,6 +25,19 @@ export const activationModeChoices = friendly =>
         id,
         name: friendly ? label : id,
     }));
+
+// a requested time is only sent with a scheduled activation
+export const clearUnscheduledRequestedTime = data => {
+    if (
+        ![
+            'activate_scheduled_relative',
+            'activate_scheduled_absolute',
+        ].includes(get(data, '$staged.activation.mode'))
+    ) {
+        set(data, '$staged.activation.requested_time', null);
+    }
+    return data;
+};
 
 // Null is blank. A known mode shows its friendly name or the enum value,
 // with the other in the tooltip, following the Friendly Names setting.

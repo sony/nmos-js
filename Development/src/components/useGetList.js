@@ -32,7 +32,9 @@ const useGetList = props => {
         isFetching,
         isPending,
     } = useQuery({
-        queryKey: [resource, 'getList', payload],
+        // not react-admin's 'getList' key, since its mutations rewrite those
+        // entries without the url and pagination this hook returns
+        queryKey: [resource, 'nmosGetList', payload],
         queryFn: () => dataProvider.getList(resource, payload),
         placeholderData: keepPreviousData,
         refetchOnWindowFocus: false,

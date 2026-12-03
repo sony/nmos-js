@@ -69,6 +69,7 @@
     "@mui/icons-material": "^5.18.0",
     "@mui/material": "^5.18.0",
     "@mui/system": "^5.18.0",
+    "lodash": "~4.18.1",
     "ra-core": "~5.12.3",
     "ra-i18n-polyglot": "~5.12.3",
     "ra-language-english": "~5.12.3",

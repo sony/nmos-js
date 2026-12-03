@@ -18,7 +18,9 @@ export default function ConnectionShowActions({ basePath, id, resource }) {
     if (record) {
         const tab = window.location.href.split('/').pop();
         if (tab === 'active' || tab === 'staged' || tab === 'transportfile') {
-            json_href = concatUrl(record.$connectionAPI, `/${tab}`);
+            if (record.$connectionAPI) {
+                json_href = concatUrl(record.$connectionAPI, `/${tab}`);
+            }
             // SDPoker gets the SDP that nmos-js fetched, so that it needs no
             // access to the Node, or the NMOS Bridge, itself
             if (

@@ -64,6 +64,7 @@ export const parameterLabel = (register, value, friendly) => {
 
 export const Parameter = ({ register, value }) => {
     const [friendlyFirst] = useJSONSetting(FRIENDLY_PARAMETERS, false);
+    if (!value) return null;
     const unversioned = unversionedParameter(value);
     const friendly = parameterLabel(register, value, true);
     const unfriendly = parameterLabel(register, value, false);

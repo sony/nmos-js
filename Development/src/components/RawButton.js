@@ -8,7 +8,8 @@ const RawButton = ({ record, resource }) => {
     return (
         <Button
             label={'Raw'}
-            onClick={() => window.open(url, '_blank')}
+            href={url}
+            target="_blank"
             rel="noopener noreferrer"
             title={`View raw\n${url}`}
         >

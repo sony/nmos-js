@@ -19,13 +19,14 @@ export default function ConnectionShowActions({ basePath, id, resource }) {
         const tab = window.location.href.split('/').pop();
         if (tab === 'active' || tab === 'staged' || tab === 'transportfile') {
             json_href = concatUrl(record.$connectionAPI, `/${tab}`);
-            // SDPoker fetches the transport file from the address that nmos-js
-            // used, directly or through the NMOS Bridge
+            // SDPoker gets the SDP that nmos-js fetched, so that it needs no
+            // access to the Node, or the NMOS Bridge, itself
             if (
                 tab === 'transportfile' &&
-                record.$transportfiletype === 'application/sdp'
+                record.$transportfiletype === 'application/sdp' &&
+                typeof record.$transportfile === 'string'
             ) {
-                sdpoker_href = buildSdpokerLaunchUrl(json_href);
+                sdpoker_href = buildSdpokerLaunchUrl(record.$transportfile);
             }
         } else if (tab === 'connect') {
         } else {
@@ -49,7 +50,8 @@ export default function ConnectionShowActions({ basePath, id, resource }) {
                 <Button
                     label={'Raw'}
                     title={`View raw\n${json_href}`}
-                    onClick={() => window.open(json_href, '_blank')}
+                    href={json_href}
+                    target="_blank"
                     rel="noopener noreferrer"
                 >
                     <JsonIcon />
@@ -58,7 +60,7 @@ export default function ConnectionShowActions({ basePath, id, resource }) {
             {sdpoker_href ? (
                 <Button
                     label={'Validate'}
-                    title={`Validate with SDPoker\n${sdpoker_href}`}
+                    title={`Validate with SDPoker\n${sdpoker_href.split('#')[0]}`}
                     href={sdpoker_href}
                     target="_blank"
                     rel="noopener noreferrer"

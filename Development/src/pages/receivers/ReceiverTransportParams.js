@@ -76,7 +76,7 @@ const MQTTReceiverLeg = ({ data }) => {
 };
 
 const MQTTReceiverEdit = ({ record }) => {
-    const data = get(record, '$staged.transport_params');
+    const data = get(record, '$staged.transport_params', []);
     const uniqueKeys = Object.keys(
         data.reduce((result, obj) => Object.assign(result, obj), {})
     );
@@ -256,7 +256,7 @@ const RTPReceiverLeg = ({ data }) => {
 };
 
 const RTPReceiverEdit = ({ record }) => {
-    const data = get(record, '$staged.transport_params');
+    const data = get(record, '$staged.transport_params', []);
     const uniqueKeys = Object.keys(
         data.reduce((result, obj) => Object.assign(result, obj), {})
     );
@@ -420,7 +420,7 @@ const WebSocketReceiverLeg = ({ data }) => {
 };
 
 const WebSocketReceiverEdit = ({ record }) => {
-    const data = get(record, '$staged.transport_params');
+    const data = get(record, '$staged.transport_params', []);
     const uniqueKeys = Object.keys(
         data.reduce((result, obj) => Object.assign(result, obj), {})
     );
@@ -502,7 +502,7 @@ const MXLReceiverLeg = ({ data }) => {
 };
 
 const MXLReceiverEdit = ({ record }) => {
-    const data = get(record, '$staged.transport_params');
+    const data = get(record, '$staged.transport_params', []);
     const uniqueKeys = Object.keys(
         data.reduce((result, obj) => Object.assign(result, obj), {})
     );
@@ -564,7 +564,7 @@ const GenericReceiverLeg = ({ data }) => (
 );
 
 const GenericReceiverEdit = ({ record }) => {
-    const data = get(record, '$staged.transport_params');
+    const data = get(record, '$staged.transport_params', []);
     const uniqueKeys = Object.keys(
         data.reduce((result, obj) => Object.assign(result, obj), {})
     );

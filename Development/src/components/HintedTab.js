@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import { Tab, Tooltip } from '@material-ui/core';
+import { Tab, Tooltip } from '@mui/material';
 
 // a disabled tab does not fire the mouse events a tooltip needs, so when
 // there is a hint to show, anchor it on a wrapper around the tab

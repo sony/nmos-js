@@ -1,9 +1,11 @@
 import React from 'react';
-import { Button } from 'react-admin';
+import { Button, useRecordContext, useResourceContext } from 'react-admin';
 import JsonIcon from '../icons/JsonIcon';
 import { resourceUrl } from '../dataProvider';
 
-const RawButton = ({ record, resource }) => {
+const RawButton = props => {
+    const record = useRecordContext(props);
+    const resource = useResourceContext(props);
     const url = resourceUrl(resource, `/${record.id}`);
     return (
         <Button

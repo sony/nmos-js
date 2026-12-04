@@ -1,6 +1,11 @@
 import React, { useEffect } from 'react';
-import { Switch, Tooltip } from '@material-ui/core';
-import { useNotify, useRefresh } from 'react-admin';
+import { Switch, Tooltip } from '@mui/material';
+import {
+    useNotify,
+    useRecordContext,
+    useRefresh,
+    useResourceContext,
+} from 'react-admin';
 import get from 'lodash/get';
 import dataProvider from '../dataProvider';
 import sanitizeRestProps from './sanitizeRestProps';
@@ -36,7 +41,15 @@ const toggleMasterEnable = (record, resource) => {
     }).then(({ data }) => patch(data));
 };
 
-const ActiveField = ({ className, source, record = {}, resource, ...rest }) => {
+const ActiveField = ({
+    className,
+    source,
+    record: recordProp,
+    resource: resourceProp,
+    ...rest
+}) => {
+    const record = useRecordContext({ record: recordProp });
+    const resource = useResourceContext({ resource: resourceProp });
     const notify = useNotify();
     const refresh = useRefresh();
     const [checked, setChecked] = React.useState(
@@ -52,7 +65,7 @@ const ActiveField = ({ className, source, record = {}, resource, ...rest }) => {
                 // such as the Active and Staged tabs, are now out of date
                 refresh();
             })
-            .catch(error => notify(error.toString(), 'warning'));
+            .catch(error => notify(error.toString(), { type: 'warning' }));
     };
 
     // When the page refresh button is pressed, the ActiveField will receive a
@@ -82,9 +95,4 @@ const ActiveField = ({ className, source, record = {}, resource, ...rest }) => {
         control
     );
 };
-
-ActiveField.defaultProps = {
-    addLabel: true,
-};
-
 export default ActiveField;

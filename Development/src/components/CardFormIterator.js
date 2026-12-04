@@ -1,92 +1,53 @@
-import React, {
-    Children,
-    Component,
-    cloneElement,
-    isValidElement,
-} from 'react';
+import React, { Children, cloneElement, isValidElement } from 'react';
 import PropTypes from 'prop-types';
-import get from 'lodash/get';
-import { Card, CardContent, Grid } from '@material-ui/core';
-import { FormInput } from 'react-admin';
+import { Card, CardContent, Grid } from '@mui/material';
+import makeStyles from '@mui/styles/makeStyles';
+import { useArrayInput, useSourceContext } from 'react-admin';
+
+// the cards do not grow, so they take their width from the inputs
+const useStyles = makeStyles(theme => ({
+    input: {
+        width: theme.spacing(32),
+    },
+}));
+
 // Derived from react-admin component
-export class CardFormIterator extends Component {
-    constructor(props) {
-        super(props);
-        // we need a unique id for each field for a proper enter/exit animation
-        // but redux-form doesn't provide one (cf https://github.com/erikras/redux-form/issues/2735)
-        // so we keep an internal map between the field position and an autoincrement id
-        this.nextId = props.fields.length
-            ? props.fields.length
-            : props.defaultValue
-              ? props.defaultValue.length
-              : 0;
-
-        // We check whether we have a defaultValue (which must be an array) before checking
-        // the fields prop which will always be empty for a new record.
-        // Without it, our ids wouldn't match the default value and we would get key warnings
-        // on the CssTransition element inside our render method
-        this.ids = this.nextId > 0 ? Array.from(Array(this.nextId).keys()) : [];
-    }
-
-    render() {
-        const { basePath, children, fields, record, resource, source } =
-            this.props;
-        const records = get(record, source);
-        // ArrayInput's label is absolutely positioned, and the grid's negative
-        // margin would pull the card up over it. 16px matches the show view.
-        return fields ? (
-            <>
-                <Grid container spacing={2} style={{ marginTop: 16 }}>
-                    {fields.map((member, index) => (
-                        <Grid item sm key={index} style={{ flexGrow: 0 }}>
-                            <Card elevation={3}>
-                                <CardContent>
-                                    {Children.map(children, (input, index2) =>
-                                        isValidElement(input) ? (
-                                            <FormInput
-                                                basePath={
-                                                    input.props.basePath ||
-                                                    basePath
-                                                }
-                                                input={cloneElement(input, {
-                                                    source: input.props.source
-                                                        ? `${member}.${input.props.source}`
-                                                        : member,
-                                                    index: input.props.source
-                                                        ? undefined
-                                                        : index2,
-                                                    label:
-                                                        input.props.label ||
-                                                        input.props.source,
-                                                    helperText: false,
-                                                })}
-                                                record={
-                                                    (records &&
-                                                        records[index]) ||
-                                                    {}
-                                                }
-                                                resource={resource}
-                                            />
-                                        ) : null
-                                    )}
-                                </CardContent>
-                            </Card>
-                        </Grid>
-                    ))}
+export const CardFormIterator = ({ children }) => {
+    const classes = useStyles();
+    const { fields } = useArrayInput();
+    // the inputs are given their whole source, since they do not read the
+    // SourceContext as react-admin inputs do
+    const source = useSourceContext().getSource('');
+    // the legs are never added, removed or reordered, so they are keyed by
+    // index; the field ids change whenever the form is reset, which would
+    // remount the inputs
+    return (
+        <Grid container spacing={2}>
+            {fields.map((field, index) => (
+                <Grid item sm key={index} style={{ flexGrow: 0 }}>
+                    <Card elevation={3}>
+                        <CardContent>
+                            {Children.map(children, input =>
+                                isValidElement(input) && input.props.source
+                                    ? cloneElement(input, {
+                                          source: `${source}.${index}.${input.props.source}`,
+                                          label:
+                                              input.props.label ||
+                                              input.props.source,
+                                          className: classes.input,
+                                      })
+                                    : input
+                            )}
+                        </CardContent>
+                    </Card>
                 </Grid>
-            </>
-        ) : null;
-    }
-}
+            ))}
+        </Grid>
+    );
+};
 
 CardFormIterator.propTypes = {
-    defaultValue: PropTypes.any,
-    basePath: PropTypes.string,
     children: PropTypes.node,
-    fields: PropTypes.object,
-    record: PropTypes.object,
-    source: PropTypes.string,
-    resource: PropTypes.string,
 };
 
 export default CardFormIterator;

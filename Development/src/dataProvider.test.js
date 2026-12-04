@@ -509,3 +509,177 @@ describe('transportFileMediaType', () => {
         expect(transportFileMediaType(null)).toBeUndefined();
     });
 });
+
+describe('response shapes', () => {
+    const queryApi = 'http://registry.local/x-nmos/query/v1.3';
+    const nodes = [
+        { id: 'node-a', label: 'Node A' },
+        { id: 'node-b', label: 'Node B' },
+    ];
+    const respond = (json, headers = {}) =>
+        jest
+            .spyOn(fetchUtils, 'fetchJson')
+            .mockResolvedValue({ json, headers: new Headers(headers) });
+
+    beforeEach(() => {
+        window.localStorage.clear();
+        window.localStorage.setItem('Query API', queryApi);
+    });
+
+    it('returns a list page with its URL and pagination cursors', async () => {
+        const fetchJson = respond(nodes, {
+            Link:
+                `<${queryApi}/nodes?paging.until=1>; rel="prev", ` +
+                `<${queryApi}/nodes?paging.since=2>; rel="next"`,
+        });
+
+        const result = await dataProvider('GET_LIST', 'nodes', {
+            filter: {},
+        });
+
+        const url = `${queryApi}/nodes?paging.order=update&paging.limit=10`;
+        expect(fetchJson.mock.calls[0][0]).toBe(url);
+        expect(result).toEqual({
+            url,
+            pagination: {
+                prev: `${queryApi}/nodes?paging.until=1`,
+                next: `${queryApi}/nodes?paging.since=2`,
+            },
+            data: nodes,
+            total: 2,
+        });
+    });
+
+    it('requests a list page from its pagination URL', async () => {
+        const fetchJson = respond(nodes);
+        const paginationURL = `${queryApi}/nodes?paging.since=2`;
+
+        const result = await dataProvider('GET_LIST', 'nodes', {
+            filter: {},
+            paginationURL,
+        });
+
+        expect(fetchJson.mock.calls[0][0]).toBe(paginationURL);
+        expect(result).toEqual({
+            url: paginationURL,
+            pagination: null,
+            data: nodes,
+            total: 2,
+        });
+    });
+
+    it('identifies a Query API by name and domain', async () => {
+        respond([{ name: 'registry', domain: 'example.' }]);
+
+        const result = await dataProvider('GET_LIST', 'queryapis', {
+            filter: {},
+        });
+
+        expect(result.data).toEqual([
+            { id: 'registry@example.', name: 'registry', domain: 'example.' },
+        ]);
+        expect(result.total).toBe(1);
+    });
+
+    it('returns one record with its URL', async () => {
+        const fetchJson = respond(nodes[0]);
+
+        const result = await dataProvider('GET_ONE', 'nodes', {
+            id: 'node-a',
+        });
+
+        expect(fetchJson.mock.calls[0][0]).toBe(`${queryApi}/nodes/node-a`);
+        expect(result).toEqual({
+            url: `${queryApi}/nodes/node-a`,
+            data: nodes[0],
+        });
+    });
+
+    it('returns many records from one query', async () => {
+        const fetchJson = respond(nodes);
+
+        const result = await dataProvider('GET_MANY', 'nodes', {
+            ids: ['node-a', 'node-b'],
+        });
+
+        const url = `${queryApi}/nodes?query.rql=or(eq(id,node-a),eq(id,node-b))&paging.limit=1000`;
+        expect(fetchJson.mock.calls[0][0]).toBe(url);
+        expect(result).toEqual({ url, data: nodes });
+    });
+
+    it('returns the records that refer to another record', async () => {
+        const fetchJson = respond(nodes);
+
+        const result = await dataProvider('GET_MANY_REFERENCE', 'devices', {
+            target: 'node_id',
+            id: 'node-a',
+        });
+
+        const url = `${queryApi}/devices?query.rql=matches(node_id,string:node-a,i)&paging.limit=1000`;
+        expect(fetchJson.mock.calls[0][0]).toBe(url);
+        expect(result).toEqual({ url, data: nodes, total: null });
+    });
+
+    it('returns a created record with the id the API assigned', async () => {
+        const fetchJson = respond({ id: 'subscription-a', persist: true });
+        const data = { resource_path: '/nodes', persist: true };
+
+        const result = await dataProvider('CREATE', 'subscriptions', { data });
+
+        expect(fetchJson).toHaveBeenCalledWith(
+            `${queryApi}/subscriptions`,
+            expect.objectContaining({
+                method: 'POST',
+                body: JSON.stringify(data),
+            })
+        );
+        expect(result).toEqual({ data: { ...data, id: 'subscription-a' } });
+    });
+
+    it('returns the id of a deleted record', async () => {
+        const fetchJson = respond({});
+
+        const result = await dataProvider('DELETE', 'subscriptions', {
+            id: 'subscription-a',
+        });
+
+        expect(fetchJson).toHaveBeenCalledWith(
+            `${queryApi}/subscriptions/subscription-a`,
+            expect.objectContaining({ method: 'DELETE' })
+        );
+        expect(result).toEqual({ data: { id: 'subscription-a' } });
+    });
+
+    it('returns the staged parameters of an updated receiver', async () => {
+        const id = '22222222-2222-4222-8222-222222222222';
+        const record = {
+            id,
+            $connectionAPI: `http://node/x-nmos/connection/v1.1/single/receivers/${id}`,
+            $staged: { master_enable: false, transport_params: [{}] },
+        };
+        respond({ master_enable: true, transport_params: [{}] });
+
+        const result = await dataProvider('UPDATE', 'receivers', {
+            id,
+            previousData: record,
+            data: {
+                ...record,
+                $staged: { ...record.$staged, master_enable: true },
+            },
+        });
+
+        expect(result).toEqual({
+            data: { master_enable: true, transport_params: [{}] },
+        });
+    });
+
+    it('reports the error, code and debug text of a failed request', async () => {
+        jest.spyOn(fetchUtils, 'fetchJson').mockRejectedValue({
+            body: { code: 400, error: 'Bad Request', debug: 'bad query' },
+        });
+
+        await expect(
+            dataProvider('GET_LIST', 'nodes', { filter: {} })
+        ).rejects.toThrow('Bad Request - 400 - bad query');
+    });
+});

@@ -1,5 +1,6 @@
-import { IconButton, withStyles } from '@material-ui/core';
-import FilterListIcon from '@material-ui/icons/FilterList';
+import { IconButton } from '@mui/material';
+import withStyles from '@mui/styles/withStyles';
+import FilterListIcon from '@mui/icons-material/FilterList';
 import { MATCH_ICON_PADDING, MATCH_ICON_SIZE } from './matrixLayout';
 
 // smaller than the collapse arrow, so the heading name stays the subject

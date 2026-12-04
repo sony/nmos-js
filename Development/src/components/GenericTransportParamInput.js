@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { MenuItem, TextField } from '@material-ui/core';
-import { makeStyles } from '@material-ui/core/styles';
-import { useField } from 'react-final-form';
+import { MenuItem, TextField } from '@mui/material';
+import makeStyles from '@mui/styles/makeStyles';
+import { useController } from 'react-hook-form';
 import TransportParamInput from './TransportParamInput';
 import { convertParam } from './paramValue';
 
@@ -14,10 +14,11 @@ const useStyles = makeStyles(theme => ({
 
 const paramTypeChoices = ['string', 'integer', 'number', 'boolean'];
 
-const ParamTypeInput = ({ value, onChange }) => {
+const ParamTypeInput = ({ id, value, onChange }) => {
     const classes = useStyles();
     return (
         <TextField
+            id={id}
             select
             className={classes.typeInput}
             label="Type"
@@ -47,11 +48,8 @@ const initialKind = value => {
 // are always available. The type starts from this leg's value.
 const GenericTransportParamInput = ({ source, className, ...props }) => {
     const {
-        input: { value, onChange },
-    } = useField(source, {
-        allowNull: true,
-        parse: value => value,
-    });
+        field: { value, onChange },
+    } = useController({ name: source });
     const [kind, setKind] = useState(() => initialKind(value));
     return (
         <div style={{ display: 'flex', alignItems: 'flex-start' }}>
@@ -64,6 +62,7 @@ const GenericTransportParamInput = ({ source, className, ...props }) => {
                 className={className}
             />
             <ParamTypeInput
+                id={`${source}-type`}
                 value={kind}
                 onChange={next => {
                     onChange(convertParam(value, next));

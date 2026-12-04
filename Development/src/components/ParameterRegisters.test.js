@@ -1,5 +1,5 @@
 import React from 'react';
-import { cleanup, render } from '@testing-library/react';
+import { renderWithTheme } from '../testUtils';
 import {
     Parameter,
     TRANSPORTS,
@@ -8,18 +8,16 @@ import {
     transportUsesTransportFile,
 } from './ParameterRegisters';
 
-afterEach(cleanup);
-
 describe('Parameter', () => {
     it('shows nothing without a value', () => {
-        const { container } = render(
+        const { container } = renderWithTheme(
             <Parameter register={TRANSPORTS} value={undefined} />
         );
         expect(container.firstChild).toBeNull();
     });
 
     it('shows a registered value', () => {
-        const { container } = render(
+        const { container } = renderWithTheme(
             <Parameter register={TRANSPORTS} value="urn:x-nmos:transport:mxl" />
         );
         expect(container.textContent).toMatch(/mxl/i);

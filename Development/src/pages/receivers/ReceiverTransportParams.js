@@ -1,6 +1,6 @@
 import React from 'react';
-import { Card, Grid } from '@material-ui/core';
-import { ArrayInput, SimpleShowLayout } from 'react-admin';
+import { Card, Grid } from '@mui/material';
+import { ArrayInput, SimpleShowLayout, useRecordContext } from 'react-admin';
 import { get, has } from 'lodash';
 import CardFormIterator from '../../components/CardFormIterator';
 import GenericTransportParamInput from '../../components/GenericTransportParamInput';
@@ -12,7 +12,7 @@ import labelize from '../../components/labelize';
 const MQTTReceiver = ({ data }) => (
     <Grid container spacing={2}>
         {Object.keys(data).map(i => (
-            <Grid item sm key={i}>
+            <Grid item key={i}>
                 <MQTTReceiverLeg data={data[i]} />
             </Grid>
         ))}
@@ -150,7 +150,7 @@ const MQTTReceiverEdit = ({ record }) => {
 const RTPReceiver = ({ data }) => (
     <Grid container spacing={2}>
         {Object.keys(data).map(i => (
-            <Grid item sm key={i}>
+            <Grid item key={i}>
                 <RTPReceiverLeg data={data[i]} />
             </Grid>
         ))}
@@ -380,7 +380,7 @@ const RTPReceiverEdit = ({ record }) => {
 const WebSocketReceiver = ({ data }) => (
     <Grid container spacing={2}>
         {Object.keys(data).map(i => (
-            <Grid item sm key={i}>
+            <Grid item key={i}>
                 <WebSocketReceiverLeg data={data[i]} />
             </Grid>
         ))}
@@ -462,7 +462,7 @@ const WebSocketReceiverEdit = ({ record }) => {
 const MXLReceiver = ({ data }) => (
     <Grid container spacing={2}>
         {Object.keys(data).map(i => (
-            <Grid item sm key={i}>
+            <Grid item key={i}>
                 <MXLReceiverLeg data={data[i]} />
             </Grid>
         ))}
@@ -544,7 +544,7 @@ const MXLReceiverEdit = ({ record }) => {
 const GenericReceiver = ({ data }) => (
     <Grid container spacing={2}>
         {Object.keys(data).map(i => (
-            <Grid item sm key={i}>
+            <Grid item key={i}>
                 <GenericReceiverLeg data={data[i]} />
             </Grid>
         ))}
@@ -590,13 +590,12 @@ const GenericReceiverEdit = ({ record }) => {
     );
 };
 
-const ReceiverTransportParamsCardsGrid = ({ ids, record }) => {
+// The Show tabs pass the transport parameters to display. Without them,
+// these are the Edit form inputs for the staged transport parameters.
+const ReceiverTransportParamsCardsGrid = ({ data }) => {
+    const record = useRecordContext();
     const type = get(record, '$transporttype');
-    const data = [];
-    if (ids) {
-        for (let i in ids) {
-            data.push(JSON.parse(ids[i]));
-        }
+    if (data) {
         switch (type) {
             case 'urn:x-nmos:transport:mqtt':
                 return <MQTTReceiver data={data} />;

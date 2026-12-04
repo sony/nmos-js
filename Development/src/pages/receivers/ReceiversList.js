@@ -7,7 +7,7 @@ import {
     TableCell,
     TableHead,
     TableRow,
-} from '@material-ui/core';
+} from '@mui/material';
 import { Loading, ShowButton, Title } from 'react-admin';
 import ActiveField from '../../components/ActiveField';
 import FilterPanel, {
@@ -102,7 +102,7 @@ const ReceiversList = props => {
                                             style={{
                                                 textTransform: 'none',
                                             }}
-                                            basePath="/receivers"
+                                            resource="receivers"
                                             record={item}
                                             label={item.label}
                                             name="label"

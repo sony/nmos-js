@@ -1,18 +1,15 @@
 import React from 'react';
-import { useResourceContext } from 'react-admin';
-import inflection from 'inflection';
+import { useRecordContext, useResourceContext } from 'react-admin';
+import { transform } from 'inflection';
 
-const ResourceTitle = ({ resourceName, recordLabel, record }) => {
-    const resource = useResourceContext();
-    if (!resourceName) {
-        resourceName = inflection.transform(resource, [
-            'singularize',
-            'titleize',
-        ]);
-    }
-    if (!recordLabel) {
-        recordLabel = record.label || record.name || record.id;
-    }
+const ResourceTitle = props => {
+    const resource = useResourceContext(props);
+    const record = useRecordContext(props);
+    const resourceName =
+        props.resourceName || transform(resource, ['singularize', 'titleize']);
+    const recordLabel =
+        props.recordLabel ||
+        (record && (record.label || record.name || record.id));
     return (
         <span>
             {resourceName}

@@ -1,4 +1,5 @@
-import { Tooltip } from '@material-ui/core';
+import { Tooltip } from '@mui/material';
+import { useRecordContext } from 'react-admin';
 import HintTypography from './HintTypography';
 import tai from 't-a-i';
 import dayjs from 'dayjs';
@@ -6,20 +7,23 @@ import utc from 'dayjs/plugin/utc';
 import get from 'lodash/get';
 dayjs.extend(utc);
 
-const TAIField = ({ record, source, mode }) => (
-    <div key={source}>
-        <Tooltip
-            interactive
-            title={TAIConversion(record, source, mode)}
-            placement="right"
-            arrow
-        >
-            <HintTypography variant="body2">
-                {get(record, source)}
-            </HintTypography>
-        </Tooltip>
-    </div>
-);
+const TAIField = props => {
+    const record = useRecordContext(props);
+    const { source, mode } = props;
+    return (
+        <div key={source}>
+            <Tooltip
+                title={TAIConversion(record, source, mode)}
+                placement="right"
+                arrow
+            >
+                <HintTypography variant="body2">
+                    {get(record, source)}
+                </HintTypography>
+            </Tooltip>
+        </div>
+    );
+};
 
 const TAIConversion = (record, source, mode) => {
     try {
@@ -34,10 +38,6 @@ const TAIConversion = (record, source, mode) => {
     } catch (e) {
         return `Conversion Error - ${e}`;
     }
-};
-
-TAIField.defaultProps = {
-    addLabel: true,
 };
 
 export default TAIField;

@@ -1,6 +1,7 @@
 import React from 'react';
+import { useRecordContext } from 'react-admin';
 import get from 'lodash/get';
-import { Typography } from '@material-ui/core';
+import { Typography } from '@mui/material';
 
 const renderConstraintValue = value => {
     return value.numerator
@@ -8,8 +9,9 @@ const renderConstraintValue = value => {
         : value;
 };
 
-const ConstraintField = ({ record, source }) => {
-    const constraint = get(record, source);
+const ConstraintField = props => {
+    const record = useRecordContext(props);
+    const constraint = get(record, props.source);
     const minConstraint = get(constraint, 'minimum');
     const maxConstraint = get(constraint, 'maximum');
     const enumConstraint = get(constraint, 'enum');
@@ -39,10 +41,6 @@ const ConstraintField = ({ record, source }) => {
             )}
         </>
     );
-};
-
-ConstraintField.defaultProps = {
-    addLabel: true,
 };
 
 export default ConstraintField;

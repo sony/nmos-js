@@ -8,7 +8,7 @@ exports.default = void 0;
 const _react = _interopRequireDefault(require('react'));
 
 const _createSvgIcon = _interopRequireDefault(
-    require('@material-ui/icons/utils/createSvgIcon')
+    require('@mui/icons-material/utils/createSvgIcon')
 );
 
 const _default = (0, _createSvgIcon.default)(

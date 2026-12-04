@@ -5,18 +5,21 @@ import {
     ListButton,
     TopToolbar,
     useRecordContext,
+    useResourceContext,
 } from 'react-admin';
+import { useLocation } from 'react-router-dom';
 import JsonIcon from '../icons/JsonIcon';
-import { useTheme } from '@material-ui/styles';
+import { useTheme } from '@mui/styles';
 import { concatUrl } from '../settings';
 import { resourceUrl } from '../dataProvider';
 
 // cf. ResourceShowActions
-export default function MappingShowActions({ basePath, id, resource }) {
-    const { record } = useRecordContext();
+export default function MappingShowActions() {
+    const record = useRecordContext();
+    const resource = useResourceContext();
     let json_href;
     const theme = useTheme();
-    const tab = window.location.href.split('/').pop();
+    const tab = useLocation().pathname.split('/').pop();
     if (record) {
         if (tab === 'active_map' && record.$channelmappingAPI) {
             json_href = concatUrl(record.$channelmappingAPI, '/map/active');
@@ -26,7 +29,7 @@ export default function MappingShowActions({ basePath, id, resource }) {
                 '/map/activations'
             );
         } else {
-            json_href = resourceUrl(resource, `/${id}`);
+            json_href = resourceUrl(resource, `/${record.id}`);
         }
     }
     return (
@@ -53,13 +56,9 @@ export default function MappingShowActions({ basePath, id, resource }) {
                 </Button>
             ) : null}
             {record && tab === 'active_map' && record.$channelmappingAPI ? (
-                <EditButton basePath={basePath} record={record} />
+                <EditButton record={record} />
             ) : null}
-            <ListButton
-                label={'List'}
-                title={'Return to ' + basePath}
-                basePath={basePath}
-            />
+            <ListButton label={'List'} title={'Return to /' + resource} />
         </TopToolbar>
     );
 }

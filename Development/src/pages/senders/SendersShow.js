@@ -1,8 +1,7 @@
 import React, { Fragment, useEffect, useState } from 'react';
-import { Link, Route } from 'react-router-dom';
-import { IconButton, Paper, Tab, Tabs, Typography } from '@material-ui/core';
+import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom';
+import { Box, IconButton, Paper, Tab, Tabs, Typography } from '@mui/material';
 import {
-    ArrayField,
     BooleanField,
     Labeled,
     ReferenceField,
@@ -10,13 +9,15 @@ import {
     ShowView,
     SimpleShowLayout,
     TextField,
+    useCreatePath,
     useNotify,
     useRecordContext,
+    useResourceContext,
     useShowController,
 } from 'react-admin';
 import { get, has } from 'lodash';
 import copy from 'clipboard-copy';
-import { useTheme } from '@material-ui/styles';
+import { useTheme } from '@mui/styles';
 import emphasizedPaper from '../../theme/emphasizedPaper';
 import { ActivationModeField } from '../../components/ActivationMode';
 import ActiveField from '../../components/ActiveField';
@@ -49,13 +50,18 @@ export const SendersShow = props => {
     const controllerProps = useShowController(props);
     return (
         <ShowContextProvider value={controllerProps}>
-            <SendersShowView {...props} />
+            <SendersShowView />
         </ShowContextProvider>
     );
 };
 
-const SendersShowView = props => {
-    const { record } = useRecordContext();
+const SendersShowView = () => {
+    const record = useRecordContext();
+    const resource = useResourceContext();
+    const location = useLocation();
+    const { id } = useParams();
+    const createPath = useCreatePath();
+    const showPath = createPath({ resource, id, type: 'show' });
 
     const [useConnectionAPI, setUseConnectionAPI] = useState(false);
 
@@ -93,24 +99,24 @@ const SendersShowView = props => {
                     }}
                 >
                     <Tabs
-                        value={props.location.pathname}
+                        value={location.pathname.replace(/\/$/, '')}
                         indicatorColor="primary"
                         textColor="primary"
                     >
                         <Tab
                             label="Summary"
-                            value={`${props.match.url}`}
+                            value={showPath}
                             component={Link}
-                            to={`${props.basePath}/${props.id}/show/`}
+                            to={`${showPath}/`}
                         />
                         {['active', 'staged', 'transportfile'].map(key => (
                             <HintedTab
                                 key={key}
                                 hint={disabledHint(key)}
                                 label={labelize(key)}
-                                value={`${props.match.url}/${key}`}
+                                value={`${showPath}/${key}`}
                                 component={Link}
-                                to={`${props.basePath}/${props.id}/show/${key}`}
+                                to={`${showPath}/${key}`}
                                 disabled={
                                     !get(record, `$${key}`) || !useConnectionAPI
                                 }
@@ -119,30 +125,30 @@ const SendersShowView = props => {
                     </Tabs>
                 </Paper>
                 <span style={{ flexGrow: 1 }} />
-                <ConnectionShowActions {...props} />
+                <ConnectionShowActions />
             </div>
-            <Route exact path={`${props.basePath}/${props.id}/show/`}>
-                <ShowSummaryTab record={record} {...props} />
-            </Route>
-            <Route exact path={`${props.basePath}/${props.id}/show/active`}>
-                <ShowActiveTab record={record} {...props} />
-            </Route>
-            <Route exact path={`${props.basePath}/${props.id}/show/staged`}>
-                <ShowStagedTab record={record} {...props} />
-            </Route>
-            <Route
-                exact
-                path={`${props.basePath}/${props.id}/show/transportfile`}
-            >
-                <ShowTransportFileTab record={record} />
-            </Route>
+            <Routes>
+                <Route path="" element={<ShowSummaryTab record={record} />} />
+                <Route
+                    path="active"
+                    element={<ShowActiveTab record={record} />}
+                />
+                <Route
+                    path="staged"
+                    element={<ShowStagedTab record={record} />}
+                />
+                <Route
+                    path="transportfile"
+                    element={<ShowTransportFileTab record={record} />}
+                />
+            </Routes>
         </>
     );
 };
 
-const ShowSummaryTab = ({ record, ...props }) => {
+const ShowSummaryTab = ({ record }) => {
     return (
-        <ShowView {...props} title={<ResourceTitle />} actions={<Fragment />}>
+        <ShowView title={<ResourceTitle />} actions={<Fragment />}>
             <SimpleShowLayout>
                 <TextField label="ID" source="id" name="id" />
                 <TAIField source="version" />
@@ -152,7 +158,11 @@ const ShowSummaryTab = ({ record, ...props }) => {
                     <AnnotationTagsField />
                 </AnnotationFields>
                 <SanitizedDivider />
-                <ParameterField source="transport" register={TRANSPORTS} />
+                <ParameterField
+                    source="transport"
+                    register={TRANSPORTS}
+                    name="transport"
+                />
                 <UrlField
                     style={{ fontSize: '14px' }}
                     label="Manifest Address"
@@ -226,14 +236,13 @@ const ShowSummaryTab = ({ record, ...props }) => {
     );
 };
 
-const ShowActiveTab = ({ record, ...props }) => {
+const ShowActiveTab = ({ record }) => {
     return (
-        <ShowView {...props} title={<ResourceTitle />} actions={<Fragment />}>
+        <ShowView title={<ResourceTitle />} actions={<Fragment />}>
             <SimpleShowLayout>
                 <TextField label="ID" source="id" />
                 {get(record, '$active.receiver_id') && (
                     <ReferenceField
-                        basePath="/receivers"
                         label="Receiver"
                         source="$active.receiver_id"
                         reference="receivers"
@@ -264,25 +273,22 @@ const ShowActiveTab = ({ record, ...props }) => {
                     source="$transporttype"
                     register={TRANSPORTS}
                 />
-                <ArrayField
+                <SenderTransportParamsCardsGrid
                     label="Transport Parameters"
-                    source="$active.transport_params"
-                >
-                    <SenderTransportParamsCardsGrid record={record} />
-                </ArrayField>
+                    data={get(record, '$active.transport_params', [])}
+                />
             </SimpleShowLayout>
         </ShowView>
     );
 };
 
-const ShowStagedTab = ({ record, ...props }) => {
+const ShowStagedTab = ({ record }) => {
     return (
-        <ShowView {...props} title={<ResourceTitle />} actions={<Fragment />}>
+        <ShowView title={<ResourceTitle />} actions={<Fragment />}>
             <SimpleShowLayout>
                 <TextField label="ID" source="id" />
                 {get(record, '$staged.receiver_id') && (
                     <ReferenceField
-                        basePath="/receivers"
                         label="Receiver"
                         source="$staged.receiver_id"
                         reference="receivers"
@@ -313,12 +319,10 @@ const ShowStagedTab = ({ record, ...props }) => {
                     source="$transporttype"
                     register={TRANSPORTS}
                 />
-                <ArrayField
+                <SenderTransportParamsCardsGrid
                     label="Transport Parameters"
-                    source="$staged.transport_params"
-                >
-                    <SenderTransportParamsCardsGrid record={record} />
-                </ArrayField>
+                    data={get(record, '$staged.transport_params', [])}
+                />
             </SimpleShowLayout>
         </ShowView>
     );
@@ -341,11 +345,12 @@ const ShowTransportFileTab = ({ record }) => {
             <SimpleShowLayout>
                 <TextField label="Type" source="$transportfiletype" />
                 <Labeled label="Data">
-                    <div>
+                    <Box>
                         <IconButton
                             onClick={handleCopy}
                             style={{ float: 'right' }}
                             title="Copy"
+                            size="large"
                         >
                             <ContentCopyIcon fontSize="small" />
                         </IconButton>
@@ -354,7 +359,7 @@ const ShowTransportFileTab = ({ record }) => {
                                 {get(record, '$transportfile')}
                             </Typography>
                         </pre>
-                    </div>
+                    </Box>
                 </Labeled>
             </SimpleShowLayout>
         </ShowView>

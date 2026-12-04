@@ -1,6 +1,6 @@
 import React from 'react';
-import { Card, Grid } from '@material-ui/core';
-import { ArrayInput, SimpleShowLayout } from 'react-admin';
+import { Card, Grid } from '@mui/material';
+import { ArrayInput, SimpleShowLayout, useRecordContext } from 'react-admin';
 import { get, has } from 'lodash';
 import CardFormIterator from '../../components/CardFormIterator';
 import GenericTransportParamInput from '../../components/GenericTransportParamInput';
@@ -12,7 +12,7 @@ import labelize from '../../components/labelize';
 const MQTTSender = ({ data }) => (
     <Grid container spacing={2}>
         {Object.keys(data).map(i => (
-            <Grid item sm key={i}>
+            <Grid item key={i}>
                 <MQTTSenderLeg data={data[i]} />
             </Grid>
         ))}
@@ -150,7 +150,7 @@ const MQTTSenderEdit = ({ record }) => {
 const RTPSender = ({ data }) => (
     <Grid container spacing={2}>
         {Object.keys(data).map(i => (
-            <Grid item sm key={i}>
+            <Grid item key={i}>
                 <RTPSenderLeg data={data[i]} />
             </Grid>
         ))}
@@ -462,7 +462,7 @@ const RTPSenderEdit = ({ record }) => {
 const WebSocketSender = ({ data }) => (
     <Grid container spacing={2}>
         {Object.keys(data).map(i => (
-            <Grid item sm key={i}>
+            <Grid item key={i}>
                 <WebSocketSenderLeg data={data[i]} />
             </Grid>
         ))}
@@ -545,7 +545,7 @@ const WebSocketSenderEdit = ({ record }) => {
 const MXLSender = ({ data }) => (
     <Grid container spacing={2}>
         {Object.keys(data).map(i => (
-            <Grid item sm key={i}>
+            <Grid item key={i}>
                 <MXLSenderLeg data={data[i]} />
             </Grid>
         ))}
@@ -628,7 +628,7 @@ const MXLSenderEdit = ({ record }) => {
 const GenericSender = ({ data }) => (
     <Grid container spacing={2}>
         {Object.keys(data).map(i => (
-            <Grid item sm key={i}>
+            <Grid item key={i}>
                 <GenericSenderLeg data={data[i]} />
             </Grid>
         ))}
@@ -674,13 +674,12 @@ const GenericSenderEdit = ({ record }) => {
     );
 };
 
-const SenderTransportParamsCardsGrid = ({ ids, record }) => {
+// The Show tabs pass the transport parameters to display. Without them,
+// these are the Edit form inputs for the staged transport parameters.
+const SenderTransportParamsCardsGrid = ({ data }) => {
+    const record = useRecordContext();
     const type = get(record, '$transporttype');
-    const data = [];
-    if (ids) {
-        for (let i in ids) {
-            data.push(JSON.parse(ids[i]));
-        }
+    if (data) {
         switch (type) {
             case 'urn:x-nmos:transport:mqtt':
                 return <MQTTSender data={data} />;

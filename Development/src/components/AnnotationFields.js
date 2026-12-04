@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
+    Box,
     Button,
     FormControl,
     IconButton,
@@ -12,14 +13,14 @@ import {
     TextField,
     Tooltip,
     Typography,
-    makeStyles,
-} from '@material-ui/core';
+} from '@mui/material';
+import makeStyles from '@mui/styles/makeStyles';
 import { get, has } from 'lodash';
-import AddCircleOutlineIcon from '@material-ui/icons/AddCircleOutline';
-import CloseIcon from '@material-ui/icons/Close';
-import DeleteIcon from '@material-ui/icons/Delete';
-import EditIcon from '@material-ui/icons/Edit';
-import PublishIcon from '@material-ui/icons/Publish';
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
+import CloseIcon from '@mui/icons-material/Close';
+import DeleteIcon from '@mui/icons-material/Delete';
+import EditIcon from '@mui/icons-material/Edit';
+import PublishIcon from '@mui/icons-material/Publish';
 import {
     Labeled,
     TextField as ReadOnlyTextField,
@@ -100,7 +101,8 @@ export const annotationResourceUrl = async (resource, record) => {
 };
 
 // each field gets the wrapper that SimpleShowLayout gives its own children,
-// so that they are laid out in one column as usual
+// so that they are laid out in one column as usual; Labeled omits the label
+// when its child is a DOM element, so children use Box rather than div
 const AnnotationField = ({ source, children }) => (
     <div className={`ra-field ra-field-${source}`}>
         <Labeled label={labelize(source)}>{children}</Labeled>
@@ -130,7 +132,7 @@ const AnnotationTextInput = ({ name, value, onPatch }) => {
     if (!editing) {
         return (
             <AnnotationField source={name}>
-                <div style={{ display: 'flex', alignItems: 'center' }}>
+                <Box style={{ display: 'flex', alignItems: 'center' }}>
                     <Typography style={{ whiteSpace: 'pre-wrap' }}>
                         {value}
                     </Typography>
@@ -155,7 +157,7 @@ const AnnotationTextInput = ({ name, value, onPatch }) => {
                             </IconButton>
                         </span>
                     </Tooltip>
-                </div>
+                </Box>
             </AnnotationField>
         );
     }
@@ -190,6 +192,7 @@ const AnnotationTextInput = ({ name, value, onPatch }) => {
                         aria-label={`Save ${name}`}
                         disabled={saving}
                         onClick={() => patch(draft)}
+                        size="large"
                     >
                         <PublishIcon />
                     </IconButton>
@@ -201,6 +204,7 @@ const AnnotationTextInput = ({ name, value, onPatch }) => {
                         aria-label={`Cancel editing ${name}`}
                         disabled={saving}
                         onClick={() => setEditing(false)}
+                        size="large"
                     >
                         <CloseIcon />
                     </IconButton>
@@ -253,7 +257,7 @@ const AnnotationTagsInput = ({ tags, onPatch }) => {
 
     return (
         <AnnotationField source="tags">
-            <div>
+            <Box>
                 <Table size="small" style={{ width: 'auto' }}>
                     <TableHead>
                         <TableRow>
@@ -484,7 +488,7 @@ const AnnotationTagsInput = ({ tags, onPatch }) => {
                         </TableRow>
                     </TableFooter>
                 </Table>
-            </div>
+            </Box>
         </AnnotationField>
     );
 };
@@ -498,7 +502,7 @@ const annotationUrls = new Map();
 const AnnotationContext = createContext();
 
 const AnnotationFields = ({ children, register = TAGS }) => {
-    const { record } = useRecordContext();
+    const record = useRecordContext();
     const resource = useResourceContext();
     const notify = useNotify();
     const key =
@@ -537,7 +541,7 @@ const AnnotationFields = ({ children, register = TAGS }) => {
                 body: JSON.stringify(body),
             });
             setAnnotation(response.json);
-            notify('Annotation updated', 'info');
+            notify('Annotation updated', { type: 'info' });
             return true;
         } catch (error) {
             // e.g. a read-only tag is rejected with 500 and says why
@@ -551,7 +555,7 @@ const AnnotationFields = ({ children, register = TAGS }) => {
                           .filter(Boolean)
                           .join(' - ')
                     : error.message || error.toString(),
-                'warning'
+                { type: 'warning' }
             );
             return false;
         }

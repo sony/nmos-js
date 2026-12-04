@@ -1,16 +1,18 @@
 import React, { Fragment } from 'react';
-import { Link, Route } from 'react-router-dom';
-import { Paper, Tab, Tabs } from '@material-ui/core';
+import { Link, useLocation, useParams } from 'react-router-dom';
+import { Paper, Tab, Tabs } from '@mui/material';
 import {
     BooleanInput,
     Edit,
     FormDataConsumer,
     SimpleForm,
     TextInput,
+    useCreatePath,
+    useResourceContext,
 } from 'react-admin';
 import get from 'lodash/get';
 import set from 'lodash/set';
-import { useTheme } from '@material-ui/styles';
+import { useTheme } from '@mui/styles';
 import ConnectionEditActions from '../../components/ConnectionEditActions';
 import ConnectionEditToolbar from '../../components/ConnectionEditToolbar';
 import ResourceTitle from '../../components/ResourceTitle';
@@ -19,8 +21,14 @@ import { ActivationModeInput } from '../../components/ActivationMode';
 import TransportParamInput from '../../components/TransportParamInput';
 import SenderTransportParamsCardsGrid from './SenderTransportParams';
 
-const SendersEdit = props => {
+const SendersEdit = () => {
     const theme = useTheme();
+    const location = useLocation();
+    const { id } = useParams();
+    const resource = useResourceContext();
+    const createPath = useCreatePath();
+    const showPath = createPath({ resource, id, type: 'show' });
+    const editPath = createPath({ resource, id, type: 'edit' });
     const tabBackgroundColor = emphasizedPaper(theme);
     return (
         <>
@@ -32,56 +40,61 @@ const SendersEdit = props => {
                     }}
                 >
                     <Tabs
-                        value={props.location.pathname}
+                        value={location.pathname}
                         indicatorColor="primary"
                         textColor="primary"
                     >
                         <Tab
                             label="Summary"
                             component={Link}
-                            to={`${props.basePath}/${props.id}/show/`}
+                            to={`${showPath}/`}
                         />
                         <Tab
                             label="Active"
                             component={Link}
-                            to={`${props.basePath}/${props.id}/show/active`}
+                            to={`${showPath}/active`}
                         />
                         <Tab
                             label="Staged"
-                            value={`${props.match.url}`}
+                            value={editPath}
                             component={Link}
-                            to={`${props.basePath}/${props.id}/show/staged`}
+                            to={`${showPath}/staged`}
                         />
                         <Tab
                             label="Transportfile"
                             component={Link}
-                            to={`${props.basePath}/${props.id}/show/transportfile`}
+                            to={`${showPath}/transportfile`}
                         />
                     </Tabs>
                 </Paper>
                 <span style={{ flexGrow: 1 }} />
-                <ConnectionEditActions {...props} />
+                <ConnectionEditActions showPath={showPath} />
             </div>
-            <Route
-                exact
-                path={`${props.basePath}/${props.id}/`}
-                render={() => <EditStagedTab {...props} />}
-            />
+            <EditStagedTab showPath={showPath} />
         </>
     );
 };
 
-const EditStagedTab = props => (
+const EditStagedTab = ({ showPath }) => (
     <Edit
-        {...props}
-        undoable={false}
+        mutationMode="pessimistic"
         title={<ResourceTitle />}
         actions={<Fragment />}
+        redirect={`${showPath}/staged`}
+        transform={data => {
+            // a requested time is only sent with a scheduled activation
+            if (
+                ![
+                    'activate_scheduled_relative',
+                    'activate_scheduled_absolute',
+                ].includes(get(data, '$staged.activation.mode'))
+            ) {
+                set(data, '$staged.activation.requested_time', null);
+            }
+            return data;
+        }}
     >
-        <SimpleForm
-            toolbar={<ConnectionEditToolbar />}
-            redirect={`/senders/${props.id}/show/staged`}
-        >
+        <SimpleForm toolbar={<ConnectionEditToolbar />}>
             {/* TransportParamInput only so null is indicated the same way as on the transport cards. */}
             <TransportParamInput
                 label="Receiver ID"
@@ -120,11 +133,6 @@ const EditStagedTab = props => (
                                 />
                             );
                         default:
-                            set(
-                                formData,
-                                '$staged.activation.requested_time',
-                                null
-                            );
                             return null;
                     }
                 }}

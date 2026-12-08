@@ -67,8 +67,8 @@ export const renderWithAdmin = (
     ui,
     { dataProvider = {}, initialPath = '/', resources = [] } = {}
 ) => {
-    // some components read window.location rather than the router, so the
-    // router keeps the path in its hash, as <Admin> does
+    // the router starts from the path in the hash, where getLocation reads it
+    // back, as <Admin> does
     window.history.replaceState(null, '', `#${initialPath}`);
     const store = memoryStore();
     const definitions = Object.fromEntries(

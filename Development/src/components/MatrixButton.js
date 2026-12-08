@@ -34,8 +34,8 @@ const HOVER_OPACITY = 0.08;
 // Constraint warnings use those same alphas on the warning colour, so each
 // theme de-emphasizes as it does elsewhere.
 const styles = theme => {
-    const { action, divider, text, type, warning } = theme.palette;
-    const warningInk = type === 'light' ? warning.dark : warning.light;
+    const { action, divider, text, mode, warning } = theme.palette;
+    const warningInk = mode === 'light' ? warning.dark : warning.light;
     const warningAt = token =>
         alpha(warningInk, alphaOf(token) / alphaOf(action.active));
     return {

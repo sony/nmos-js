@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { Card, CardContent, Divider } from '@mui/material';
-import { Alert } from '@mui/material';
+import { Alert, Card, CardContent, Divider } from '@mui/material';
 import { Loading, Title } from 'react-admin';
 import get from 'lodash/get';
 

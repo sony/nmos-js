@@ -18,7 +18,7 @@ import {
 } from '@mui/material';
 import withStyles from '@mui/styles/withStyles';
 import { unstable_batchedUpdates } from 'react-dom';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useCreatePath, useGetMany, useNotify, useRefresh } from 'react-admin';
 import get from 'lodash/get';

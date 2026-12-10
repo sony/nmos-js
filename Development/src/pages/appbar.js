@@ -1,5 +1,5 @@
 import React, { cloneElement, useEffect, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { useIsFetching } from '@tanstack/react-query';
 import { AppBar, UserMenu, useGetIdentity, useRefresh } from 'react-admin';
 import {

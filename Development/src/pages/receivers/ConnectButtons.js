@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Button, Menu, MenuItem } from '@mui/material';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import get from 'lodash/get';
 import { useNotify, useRefresh } from 'react-admin';
 import makeConnection from '../../components/makeConnection';

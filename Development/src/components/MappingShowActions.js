@@ -7,7 +7,7 @@ import {
     useRecordContext,
     useResourceContext,
 } from 'react-admin';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import JsonIcon from '../icons/JsonIcon';
 import { useTheme } from '@mui/styles';
 import { concatUrl } from '../settings';

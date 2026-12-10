@@ -16,7 +16,7 @@ import {
     useResourceContext,
     useShowController,
 } from 'react-admin';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { activationModeChoices } from '../../components/ActivationMode';
 import ResourceTitle from '../../components/ResourceTitle';
 import { FRIENDLY_PARAMETERS, useJSONSetting } from '../../settings';

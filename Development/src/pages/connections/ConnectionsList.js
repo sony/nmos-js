@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { Card, CardContent, Divider } from '@material-ui/core';
-import { Alert } from '@material-ui/lab';
+import { Alert, Card, CardContent, Divider } from '@mui/material';
 import { Loading, Title } from 'react-admin';
 import get from 'lodash/get';
 
@@ -128,13 +127,11 @@ const ConnectionsList = () => {
     const [senderFilterEpoch, setSenderFilterEpoch] = useState(0);
     const [receiverFilterEpoch, setReceiverFilterEpoch] = useState(0);
     const senders = useGetList({
-        basePath: '/senders',
         filter: senderFilter,
         paginationURL: null,
         resource: 'senders',
     });
     const receivers = useGetList({
-        basePath: '/receivers',
         filter: receiverFilter,
         paginationURL: null,
         resource: 'receivers',

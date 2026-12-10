@@ -4,8 +4,8 @@ import {
     ChevronRight,
     FirstPage,
     LastPage,
-} from '@material-ui/icons';
-import { Button } from '@material-ui/core';
+} from '@mui/icons-material';
+import { Button } from '@mui/material';
 import { includes, keys } from 'lodash';
 
 const components = {
@@ -36,7 +36,12 @@ export const PaginationButton = ({
     };
 
     return (
-        <Button onClick={() => nextPage(rel)} disabled={!enabled} name={rel}>
+        <Button
+            color="inherit"
+            onClick={() => nextPage(rel)}
+            disabled={!enabled}
+            name={rel}
+        >
             {getIcon(rel)}
             {label}
         </Button>

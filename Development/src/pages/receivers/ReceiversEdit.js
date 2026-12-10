@@ -1,20 +1,24 @@
 import React, { Fragment } from 'react';
-import { Link, Route } from 'react-router-dom';
-import { Paper, Tab, Tabs } from '@material-ui/core';
+import { Link, useLocation, useParams } from 'react-router-dom';
+import { Paper, Tab, Tabs } from '@mui/material';
 import {
     BooleanInput,
     Edit,
     FormDataConsumer,
     SimpleForm,
     TextInput,
+    useCreatePath,
+    useResourceContext,
 } from 'react-admin';
 import get from 'lodash/get';
-import set from 'lodash/set';
-import { useField } from 'react-final-form';
-import { useTheme } from '@material-ui/styles';
+import { useFormContext, useWatch } from 'react-hook-form';
+import { useTheme } from '@mui/styles';
 import ConnectionEditActions from '../../components/ConnectionEditActions';
 import ConnectionEditToolbar from '../../components/ConnectionEditToolbar';
-import { ActivationModeInput } from '../../components/ActivationMode';
+import {
+    ActivationModeInput,
+    clearUnscheduledRequestedTime,
+} from '../../components/ActivationMode';
 import TransportParamInput from '../../components/TransportParamInput';
 import {
     transportFileType,
@@ -28,12 +32,12 @@ const typedValue = event =>
     event && event.target ? event.target.value : event;
 
 const TransportFileInputs = ({ transport }) => {
-    const {
-        input: { value: dataValue },
-    } = useField('$staged.transport_file.data', { allowNull: true });
-    const {
-        input: { value: typeValue, onChange: setType },
-    } = useField('$staged.transport_file.type', { allowNull: true });
+    const [dataValue, typeValue] = useWatch({
+        name: ['$staged.transport_file.data', '$staged.transport_file.type'],
+    });
+    const { setValue } = useFormContext();
+    const setType = type =>
+        setValue('$staged.transport_file.type', type, { shouldDirty: true });
 
     // A file and its type are both set or both null. The default type
     // appears when data goes from empty to set and type is still empty.
@@ -76,8 +80,14 @@ const TransportFileInputs = ({ transport }) => {
     );
 };
 
-const ReceiversEdit = props => {
+const ReceiversEdit = () => {
     const theme = useTheme();
+    const location = useLocation();
+    const { id } = useParams();
+    const resource = useResourceContext();
+    const createPath = useCreatePath();
+    const showPath = createPath({ resource, id, type: 'show' });
+    const editPath = createPath({ resource, id, type: 'edit' });
     const tabBackgroundColor = emphasizedPaper(theme);
     return (
         <>
@@ -89,56 +99,50 @@ const ReceiversEdit = props => {
                     }}
                 >
                     <Tabs
-                        value={props.location.pathname}
+                        value={location.pathname}
                         indicatorColor="primary"
                         textColor="primary"
                     >
                         <Tab
                             label="Summary"
                             component={Link}
-                            to={`${props.basePath}/${props.id}/show/`}
+                            to={`${showPath}/`}
                         />
                         <Tab
                             label="Active"
                             component={Link}
-                            to={`${props.basePath}/${props.id}/show/active`}
+                            to={`${showPath}/active`}
                         />
                         <Tab
                             label="Staged"
-                            value={`${props.match.url}`}
+                            value={editPath}
                             component={Link}
-                            to={`${props.basePath}/${props.id}/show/staged`}
+                            to={`${showPath}/staged`}
                         />
                         <Tab
                             label="Connect"
                             component={Link}
-                            to={`${props.basePath}/${props.id}/show/connect`}
+                            to={`${showPath}/connect`}
                         />
                     </Tabs>
                 </Paper>
                 <span style={{ flexGrow: 1 }} />
-                <ConnectionEditActions {...props} />
+                <ConnectionEditActions showPath={showPath} />
             </div>
-            <Route
-                exact
-                path={`${props.basePath}/${props.id}/`}
-                render={() => <EditStagedTab {...props} />}
-            />
+            <EditStagedTab showPath={showPath} />
         </>
     );
 };
 
-const EditStagedTab = props => (
+const EditStagedTab = ({ showPath }) => (
     <Edit
-        {...props}
-        undoable={false}
+        mutationMode="pessimistic"
         title={<ResourceTitle />}
         actions={<Fragment />}
+        redirect={`${showPath}/staged`}
+        transform={clearUnscheduledRequestedTime}
     >
-        <SimpleForm
-            toolbar={<ConnectionEditToolbar />}
-            redirect={`/receivers/${props.id}/show/staged`}
-        >
+        <SimpleForm toolbar={<ConnectionEditToolbar />}>
             {/* TransportParamInput only so null is indicated the same way as on the transport cards. */}
             <TransportParamInput
                 label="Sender ID"
@@ -177,11 +181,6 @@ const EditStagedTab = props => (
                                 />
                             );
                         default:
-                            set(
-                                formData,
-                                '$staged.activation.requested_time',
-                                null
-                            );
                             return null;
                     }
                 }}

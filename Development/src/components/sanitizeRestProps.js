@@ -4,7 +4,6 @@ const sanitizeRestProps = props =>
     omit(props, [
         'addLabel',
         'allowEmpty',
-        'basePath',
         'cellClassName',
         'className',
         'formClassName',

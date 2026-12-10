@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Button, Menu, MenuItem } from '@material-ui/core';
-import { useHistory } from 'react-router-dom';
+import { Button, Menu, MenuItem } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
 import get from 'lodash/get';
 import { useNotify, useRefresh } from 'react-admin';
 import makeConnection from '../../components/makeConnection';
@@ -14,7 +14,7 @@ const ConnectButtons = ({ senderData, receiverData }) => {
     // the sender the leg menu is open for, with its Connection API endpoints
     const [menuSender, setMenuSender] = useState(null);
 
-    const history = useHistory();
+    const navigate = useNavigate();
     const notify = useNotify();
     const refresh = useRefresh();
 
@@ -30,9 +30,9 @@ const ConnectButtons = ({ senderData, receiverData }) => {
         };
         makeConnection(senderData.id, receiverData.id, endpoint, options)
             .then(() => {
-                notify('Element updated', 'info');
+                notify('Element updated', { type: 'info' });
                 refresh();
-                history.push(`/receivers/${receiverData.id}/show/${endpoint}`);
+                navigate(`/receivers/${receiverData.id}/show/${endpoint}`);
             })
             .catch(error => {
                 if (error && error.hasOwnProperty('body'))
@@ -42,9 +42,9 @@ const ConnectButtons = ({ senderData, receiverData }) => {
                             get(error.body, 'code') +
                             ' - ' +
                             get(error.body, 'debug'),
-                        'warning'
+                        { type: 'warning' }
                     );
-                notify(error.toString(), 'warning');
+                notify(error.toString(), { type: 'warning' });
             });
     };
 

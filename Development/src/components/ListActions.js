@@ -1,10 +1,16 @@
 import React from 'react';
-import { Button, CreateButton, TopToolbar } from 'react-admin';
-import { useTheme } from '@material-ui/styles';
+import {
+    Button,
+    CreateButton,
+    TopToolbar,
+    useResourceDefinition,
+} from 'react-admin';
+import { useTheme } from '@mui/styles';
 import JsonIcon from '../icons/JsonIcon';
 
-const ListActions = ({ basePath, hasCreate, url }) => {
+const ListActions = ({ url }) => {
     const theme = useTheme();
+    const { hasCreate } = useResourceDefinition();
     return (
         <TopToolbar
             style={{
@@ -29,7 +35,7 @@ const ListActions = ({ basePath, hasCreate, url }) => {
                     <JsonIcon />
                 </Button>
             )}
-            {hasCreate && <CreateButton basePath={basePath} />}
+            {hasCreate && <CreateButton />}
         </TopToolbar>
     );
 };

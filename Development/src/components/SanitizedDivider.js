@@ -1,5 +1,5 @@
 import React from 'react';
-import { Divider } from '@material-ui/core';
+import { Divider } from '@mui/material';
 import sanitizeRestProps from './sanitizeRestProps';
 
 // Passing react-admin props causes console spam

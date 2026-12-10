@@ -14,9 +14,9 @@ import {
     Tab,
     Tabs,
     TextField,
-    withStyles,
-} from '@material-ui/core';
-import { useTheme } from '@material-ui/styles';
+} from '@mui/material';
+import withStyles from '@mui/styles/withStyles';
+import { useTheme } from '@mui/styles';
 import emphasizedPaper from '../theme/emphasizedPaper';
 import { Title } from 'react-admin';
 import {
@@ -181,6 +181,7 @@ const Settings = () => {
                             {!hiddenSetting(QUERY_API) && (
                                 <StyledListItem>
                                     <StyledTextField
+                                        id="query-api"
                                         label="Query API"
                                         variant="filled"
                                         value={values[QUERY_API]}
@@ -198,6 +199,7 @@ const Settings = () => {
                             {!hiddenSetting(LOGGING_API) && (
                                 <StyledListItem>
                                     <StyledTextField
+                                        id="logging-api"
                                         label="Logging API"
                                         variant="filled"
                                         value={values[LOGGING_API]}
@@ -214,6 +216,7 @@ const Settings = () => {
                             {!hiddenSetting(DNSSD_API) && (
                                 <StyledListItem>
                                     <StyledTextField
+                                        id="dnssd-api"
                                         label="DNS-SD API"
                                         variant="filled"
                                         value={values[DNSSD_API]}
@@ -257,6 +260,7 @@ const Settings = () => {
                                 <StyledListItem>
                                     <StyledTextField
                                         select
+                                        id="paging-limit"
                                         label="Paging Limit"
                                         variant="filled"
                                         value={values[PAGING_LIMIT]}
@@ -339,6 +343,7 @@ const Settings = () => {
                             {!hiddenSetting(CLIENT_ID) && (
                                 <StyledListItem>
                                     <StyledTextField
+                                        id="client-id"
                                         label="Client ID"
                                         variant="filled"
                                         value={values[CLIENT_ID]}
@@ -355,6 +360,7 @@ const Settings = () => {
                             {!hiddenSetting(AUTH_API) && (
                                 <StyledListItem>
                                     <StyledTextField
+                                        id="authorization-api"
                                         label="Authorization API"
                                         variant="filled"
                                         value={values[AUTH_API]}
@@ -376,6 +382,7 @@ const Settings = () => {
                                 <StyledListItem>
                                     <StyledTextField
                                         select
+                                        id="bridge-mode"
                                         label="NMOS Bridge Mode"
                                         variant="filled"
                                         value={values[BRIDGE_MODE]}
@@ -397,6 +404,7 @@ const Settings = () => {
                             {!hiddenSetting(BRIDGE_API) && (
                                 <StyledListItem>
                                     <StyledTextField
+                                        id="bridge-api"
                                         label="NMOS Bridge API"
                                         variant="filled"
                                         value={values[BRIDGE_API]}
@@ -414,6 +422,7 @@ const Settings = () => {
                             {!hiddenSetting(IS12_BROWSER) && (
                                 <StyledListItem>
                                     <StyledTextField
+                                        id="is12-browser"
                                         label="IS-12 Browser"
                                         variant="filled"
                                         value={values[IS12_BROWSER]}
@@ -432,6 +441,7 @@ const Settings = () => {
                             {!hiddenSetting(SDPOKER) && (
                                 <StyledListItem>
                                     <StyledTextField
+                                        id="sdpoker"
                                         label="SDPoker"
                                         variant="filled"
                                         value={values[SDPOKER]}

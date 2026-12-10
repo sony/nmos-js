@@ -1,5 +1,6 @@
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import {
+    Autocomplete,
     Button,
     Divider,
     IconButton,
@@ -8,14 +9,13 @@ import {
     Switch,
     TextField,
     Typography,
-    withStyles,
-} from '@material-ui/core';
-import { Autocomplete } from '@material-ui/lab';
+} from '@mui/material';
+import withStyles from '@mui/styles/withStyles';
 import get from 'lodash/get';
 import isEmpty from 'lodash/isEmpty';
 
-import ClearIcon from '@material-ui/icons/Clear';
-import FilterListIcon from '@material-ui/icons/FilterList';
+import ClearIcon from '@mui/icons-material/Clear';
+import FilterListIcon from '@mui/icons-material/FilterList';
 
 import labelize from './labelize';
 
@@ -699,6 +699,7 @@ const FilterPanel = ({
                 ))}
             </div>
             <Button
+                color="inherit"
                 size="small"
                 onClick={handleClick}
                 style={{

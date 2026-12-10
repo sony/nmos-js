@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { FieldTitle, isRequired } from 'react-admin';
-import { useField, useForm } from 'react-final-form';
+import { useController } from 'react-hook-form';
 import {
     FilledInput,
     IconButton,
@@ -12,10 +12,10 @@ import {
     TableHead,
     TableRow,
     Tooltip,
-    withStyles,
-} from '@material-ui/core';
-import AddCircleOutlineIcon from '@material-ui/icons/AddCircleOutline';
-import RemoveCircleOutlineIcon from '@material-ui/icons/RemoveCircleOutline';
+} from '@mui/material';
+import withStyles from '@mui/styles/withStyles';
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
+import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
 
 export const TableInput = withStyles(() => {
     return {
@@ -29,30 +29,11 @@ export const TableInput = withStyles(() => {
     };
 })(FilledInput);
 
-const ObjectInput = ({
-    className,
-    label,
-    record,
-    resource,
-    source,
-    validate,
-    variant,
-    margin = 'dense',
-    ...rest
-}) => {
-    const fieldProps = useField(source, {
-        initialValue: undefined,
-        ...rest,
-    });
-    const formProps = useForm();
-    const { change } = formProps;
-    const [data, setData] = useState(() => {
-        let initialData = [];
-        for (const key of Object.keys(fieldProps.input.value)) {
-            initialData.push([key, fieldProps.input.value[key]]);
-        }
-        return initialData;
-    });
+const ObjectInput = ({ className, label, resource, source, validate }) => {
+    const {
+        field: { value, onChange },
+    } = useController({ name: source });
+    const [data, setData] = useState(() => Object.entries(value || {}));
     const keys = data.map(keyValuePair => keyValuePair[0]);
 
     useEffect(() => {
@@ -60,8 +41,8 @@ const ObjectInput = ({
         for (const keyValuePair of data) {
             dataObject[keyValuePair[0]] = keyValuePair[1];
         }
-        change(source, dataObject);
-    }, [data, change, source]);
+        onChange(dataObject);
+    }, [data, onChange]);
 
     const changeKey = (event, index) => {
         const {

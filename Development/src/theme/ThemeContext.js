@@ -1,11 +1,12 @@
 import React from 'react';
-import { ThemeProvider } from '@material-ui/styles';
 import {
-    createMuiTheme,
-    fade,
+    StyledEngineProvider,
+    ThemeProvider,
+    alpha,
+    createTheme,
+    decomposeColor,
     responsiveFontSizes,
-} from '@material-ui/core/styles';
-import { decomposeColor } from '@material-ui/core/styles/colorManipulator';
+} from '@mui/material/styles';
 import { get } from 'lodash';
 import CONFIG from '../config.json';
 import { disabledSetting, useJSONSetting } from '../settings';
@@ -31,53 +32,132 @@ export const AppThemeProvider = ({ children }) => {
             contrastText: '#fff',
         },
     });
+    // the stored setting keeps the Material-UI v4 name for the palette mode
     const [themeState, setThemeState] = useJSONSetting('theme', {
         type: 'light',
     });
 
     const paletteInput = {
         info: { main: get(themePalette, 'primary.main') },
+        // the Material-UI v4 greys, where MUI's differ
+        ...(themeState.type === 'dark'
+            ? { background: { default: '#303030', paper: '#424242' } }
+            : {
+                  background: { default: '#fafafa', paper: '#fff' },
+                  text: { secondary: 'rgba(0, 0, 0, 0.54)' },
+              }),
         ...themePalette,
-        type: themeState.type,
+        mode: themeState.type,
     };
-    const { palette } = createMuiTheme({ palette: paletteInput });
-    const isDark = palette.type === 'dark';
+    const { palette } = createTheme({ palette: paletteInput });
+    const isDark = palette.mode === 'dark';
     const infoInk = isDark ? palette.info.light : palette.info.dark;
     const theme = responsiveFontSizes(
-        createMuiTheme({
+        createTheme({
             palette: paletteInput,
             sidebar: {
                 width: 240,
                 closedWidth: 72,
             },
-            overrides: {
-                MuiAlert: {
-                    // Lab's standardInfo uses darken(info, 0.9) fill in dark
-                    // mode and darken(info, 0.6) text in light mode. Follow
-                    // the palette instead: selected-action alpha for the
-                    // wash, info.light / info.dark for the ink.
-                    standardInfo: {
-                        backgroundColor: fade(
-                            palette.info.main,
-                            alphaOf(palette.action.selected)
-                        ),
-                        color: infoInk,
-                        '& $icon': {
-                            color: isDark ? infoInk : palette.info.main,
+            components: {
+                // react-admin inputs take their variant and margin from here
+                MuiTextField: {
+                    defaultProps: {
+                        variant: 'filled',
+                        margin: 'dense',
+                    },
+                },
+                // the Material-UI v4 light greys; MUI's are lighter
+                MuiFilledInput: {
+                    styleOverrides: {
+                        root: isDark
+                            ? {}
+                            : {
+                                  backgroundColor: 'rgba(0, 0, 0, 0.09)',
+                                  '&:hover': {
+                                      backgroundColor: 'rgba(0, 0, 0, 0.13)',
+                                      '@media (hover: none)': {
+                                          backgroundColor:
+                                              'rgba(0, 0, 0, 0.09)',
+                                      },
+                                  },
+                                  '&.Mui-focused': {
+                                      backgroundColor: 'rgba(0, 0, 0, 0.09)',
+                                  },
+                                  '&.Mui-disabled': {
+                                      backgroundColor: 'rgba(0, 0, 0, 0.12)',
+                                  },
+                              },
+                    },
+                },
+                // otherwise the dark theme paints the app bar as paper
+                MuiAppBar: {
+                    defaultProps: {
+                        enableColorOnDark: true,
+                    },
+                },
+                // otherwise dark paper is lightened according to its elevation
+                MuiPaper: {
+                    styleOverrides: {
+                        root: {
+                            backgroundImage: 'none',
                         },
                     },
                 },
-                MuiTableCell: {
-                    sizeSmall: {
-                        '&:last-child': {
-                            paddingRight: null,
+                // react-admin only sets this in its own theme
+                RaResettableTextField: {
+                    defaultProps: {
+                        size: 'small',
+                    },
+                },
+                MuiTab: {
+                    styleOverrides: {
+                        root: ({ theme }) => ({
+                            [theme.breakpoints.up('sm')]: {
+                                minWidth: 160,
+                            },
+                        }),
+                    },
+                },
+                MuiAlert: {
+                    styleOverrides: {
+                        // MUI's standardInfo uses darken(info, 0.9) fill in
+                        // dark mode and darken(info, 0.6) text in light mode.
+                        // Follow the palette instead: selected-action alpha
+                        // for the wash, info.light / info.dark for the ink.
+                        standardInfo: {
+                            backgroundColor: alpha(
+                                palette.info.main,
+                                alphaOf(palette.action.selected)
+                            ),
+                            color: infoInk,
+                            '& .MuiAlert-icon': {
+                                color: isDark ? infoInk : palette.info.main,
+                            },
+                        },
+                    },
+                },
+                // react-admin only sets this in its own theme
+                RaToolbar: {
+                    styleOverrides: {
+                        root: {
+                            backgroundColor: isDark
+                                ? palette.grey[900]
+                                : palette.grey[100],
                         },
                     },
                 },
                 RaReferenceField: {
-                    link: {
-                        color: null,
-                        textDecoration: null,
+                    styleOverrides: {
+                        root: {
+                            '& .RaReferenceField-link': {
+                                color: 'inherit',
+                                textDecoration: 'none',
+                                '& > *': {
+                                    color: 'inherit',
+                                },
+                            },
+                        },
                     },
                 },
             },
@@ -92,9 +172,11 @@ export const AppThemeProvider = ({ children }) => {
 
     return (
         <ThemeContext.Provider value={{ theme: themeState.type, toggleTheme }}>
-            <ThemeProvider theme={theme}>
-                {React.cloneElement(children, { theme })}
-            </ThemeProvider>
+            <StyledEngineProvider injectFirst>
+                <ThemeProvider theme={theme}>
+                    {React.cloneElement(children, { theme })}
+                </ThemeProvider>
+            </StyledEngineProvider>
         </ThemeContext.Provider>
     );
 };

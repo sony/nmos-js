@@ -1,12 +1,7 @@
 import React, { cloneElement, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import {
-    AppBar,
-    UserMenu,
-    useGetIdentity,
-    useRefresh,
-    useVersion,
-} from 'react-admin';
+import { useIsFetching } from '@tanstack/react-query';
+import { AppBar, UserMenu, useGetIdentity, useRefresh } from 'react-admin';
 import {
     Button,
     ClickAwayListener,
@@ -18,15 +13,15 @@ import {
     Paper,
     Popper,
     Typography,
-    withStyles,
-} from '@material-ui/core';
-import { makeStyles } from '@material-ui/core/styles';
-import ArrowDropDownIcon from '@material-ui/icons/ArrowDropDown';
-import Brightness7Icon from '@material-ui/icons/Brightness7';
-import Brightness4Icon from '@material-ui/icons/Brightness4';
+} from '@mui/material';
+import withStyles from '@mui/styles/withStyles';
+import makeStyles from '@mui/styles/makeStyles';
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
+import Brightness7Icon from '@mui/icons-material/Brightness7';
+import Brightness4Icon from '@mui/icons-material/Brightness4';
 import { useEditingContext } from '../components/EditingContext';
 import ThemeContext from '../theme/ThemeContext';
-import { useTheme } from '@material-ui/styles';
+import { useTheme } from '@mui/styles';
 import { disabledSetting, hiddenSetting, useJSONSetting } from '../settings';
 
 import LoginButton from '../LoginButton';
@@ -92,12 +87,17 @@ const RefreshSelector = () => {
         4
     );
     const refresh = useRefresh();
-    const version = useVersion();
     const location = useLocation();
     const [editingCount] = useEditingContext();
     useEffect(() => {
         setPercentage(0);
     }, [location]);
+    // any refresh, such as the refresh button or a delete, restarts the
+    // countdown
+    const fetching = useIsFetching() > 0;
+    useEffect(() => {
+        if (fetching) setPercentage(0);
+    }, [fetching]);
     const disable = (() => {
         // fields being edited in place, e.g. annotations on a show view
         if (editingCount) return true;
@@ -124,10 +124,6 @@ const RefreshSelector = () => {
             setPercentage(0);
         }
     }, [percentage, refresh]);
-
-    useEffect(() => {
-        setPercentage(0);
-    }, [version]);
 
     const handleMenuItemClick = (event, index) => {
         setIntervalsIndex(index);
@@ -220,24 +216,20 @@ const RefreshSelector = () => {
 };
 
 const CustomUserMenu = props => {
-    const { identity, loading } = useGetIdentity();
+    const { identity, isPending } = useGetIdentity();
 
-    if (loading) {
+    if (isPending) {
         return <LoginButton disabled />;
     }
 
-    return identity !== undefined && identity.id ? (
-        <UserMenu {...props} />
-    ) : (
-        <LoginButton />
-    );
+    return identity?.id ? <UserMenu {...props} /> : <LoginButton />;
 };
 
 const CustomAppBar = ({ userMenu = true, logout, ...props }) => {
     const classes = useStyles();
     const theme = useTheme();
     let toggleThemeIcon;
-    if (theme.palette.type === 'dark') {
+    if (theme.palette.mode === 'dark') {
         toggleThemeIcon = <Brightness7Icon />;
     } else {
         toggleThemeIcon = <Brightness4Icon />;
@@ -267,9 +259,11 @@ const CustomAppBar = ({ userMenu = true, logout, ...props }) => {
                 <ThemeContext.Consumer>
                     {({ toggleTheme }) => (
                         <IconButton
+                            aria-label="Toggle theme"
                             color="inherit"
                             onClick={toggleTheme}
                             disabled={disabledSetting('theme')}
+                            size="large"
                         >
                             {toggleThemeIcon}
                         </IconButton>

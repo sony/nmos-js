@@ -1,8 +1,6 @@
 import React from 'react';
-import { cleanup, render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import FilterPanel, { AutocompleteFilter, StringFilter } from './FilterPanel';
-
-afterEach(cleanup);
 
 const TITLE = 'Basic query syntax does not support multiple values';
 
@@ -18,18 +16,19 @@ const panel = (usingRql, child) =>
     );
 
 const titled = container => container.querySelector(`[title="${TITLE}"]`);
+const input = container => container.querySelector('input');
 
 describe('comma in a text filter', () => {
     it('flags the input when basic query is in use', () => {
         const { container } = panel(false, <StringFilter source="label" />);
         expect(titled(container)).not.toBeNull();
-        expect(container.querySelector('.Mui-error')).not.toBeNull();
+        expect(input(container)).toHaveAttribute('aria-invalid', 'true');
     });
 
     it('leaves the input alone when RQL is in use', () => {
         const { container } = panel(true, <StringFilter source="label" />);
         expect(titled(container)).toBeNull();
-        expect(container.querySelector('.Mui-error')).toBeNull();
+        expect(input(container)).toHaveAttribute('aria-invalid', 'false');
     });
 
     it('leaves the input alone when the panel is not a query', () => {
@@ -59,6 +58,17 @@ describe('comma in a text filter', () => {
         expect(titled(container)).toBeNull();
         rerender(props(false));
         expect(titled(container)).not.toBeNull();
-        expect(container.querySelector('.Mui-error')).not.toBeNull();
+        expect(input(container)).toHaveAttribute('aria-invalid', 'true');
+    });
+});
+
+describe('filter button', () => {
+    // Material-UI v4 buttons took the text colour by default, MUI v5 buttons
+    // take the primary colour
+    it('takes the text colour rather than the primary colour', () => {
+        panel(true, <StringFilter source="label" />);
+        expect(
+            screen.getByRole('button', { name: 'Filters' }).className
+        ).not.toMatch(/Primary/);
     });
 });

@@ -1,9 +1,7 @@
 import React, { forwardRef, useImperativeHandle, useState } from 'react';
-import { Tooltip, withStyles } from '@material-ui/core';
-import {
-    decomposeColor,
-    fade,
-} from '@material-ui/core/styles/colorManipulator';
+import { Tooltip } from '@mui/material';
+import withStyles from '@mui/styles/withStyles';
+import { alpha, decomposeColor } from '@mui/material/styles';
 
 const alphaOf = color => {
     const { type, values } = decomposeColor(color);
@@ -36,10 +34,10 @@ const HOVER_OPACITY = 0.08;
 // Constraint warnings use those same alphas on the warning colour, so each
 // theme de-emphasizes as it does elsewhere.
 const styles = theme => {
-    const { action, divider, text, type, warning } = theme.palette;
-    const warningInk = type === 'light' ? warning.dark : warning.light;
+    const { action, divider, text, mode, warning } = theme.palette;
+    const warningInk = mode === 'light' ? warning.dark : warning.light;
     const warningAt = token =>
-        fade(warningInk, alphaOf(token) / alphaOf(action.active));
+        alpha(warningInk, alphaOf(token) / alphaOf(action.active));
     return {
         root: {
             alignItems: 'center',
@@ -69,7 +67,7 @@ const styles = theme => {
                 borderStyle: 'none',
             },
             '&:hover': {
-                backgroundColor: fade(text.primary, HOVER_OPACITY),
+                backgroundColor: alpha(text.primary, HOVER_OPACITY),
                 '@media (hover: none)': {
                     backgroundColor: 'transparent',
                 },
@@ -143,6 +141,7 @@ const MatrixButton = forwardRef(
                 ]
                     .filter(Boolean)
                     .join(' ')}
+                aria-pressed={Boolean(checked)}
                 ref={ref}
                 type="button"
                 {...props}

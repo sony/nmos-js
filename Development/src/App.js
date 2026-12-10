@@ -1,6 +1,11 @@
 import React from 'react';
-import { Admin, Layout, Resource } from 'react-admin';
-import { useTheme } from '@material-ui/styles';
+import {
+    Admin,
+    Layout,
+    Resource,
+    convertLegacyDataProvider,
+} from 'react-admin';
+import { useTheme } from '@mui/styles';
 import { get } from 'lodash';
 import CONFIG from './config.json';
 import {
@@ -30,6 +35,8 @@ import Settings from './pages/settings';
 import dataProvider from './dataProvider';
 import authProvider from './authProvider';
 
+const adminDataProvider = convertLegacyDataProvider(dataProvider);
+
 const AdminAppBar = props => {
     const [useAuth] = useAuthContext();
     return <AppBar {...props} userMenu={useAuth} />;
@@ -55,7 +62,7 @@ const AppAdmin = () => {
             title={get(CONFIG, 'title', 'nmos-js')}
             dashboard={About}
             layout={AdminLayout}
-            dataProvider={dataProvider}
+            dataProvider={adminDataProvider}
             theme={useTheme()}
             authProvider={useAuth ? authProvider : null}
         >

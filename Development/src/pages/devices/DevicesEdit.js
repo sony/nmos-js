@@ -1,13 +1,6 @@
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
-import {
-    Button,
-    MenuItem,
-    Paper,
-    Tab,
-    Tabs,
-    TextField,
-} from '@material-ui/core';
-import { useTheme } from '@material-ui/styles';
+import { Button, MenuItem, Paper, Tab, Tabs, TextField } from '@mui/material';
+import { useTheme } from '@mui/styles';
 import { cloneDeep, get, isEqual, setWith } from 'lodash';
 import {
     Loading,
@@ -16,12 +9,14 @@ import {
     ShowView,
     SimpleShowLayout,
     TopToolbar,
+    useCreatePath,
     useNotify,
     useRecordContext,
     useRefresh,
+    useResourceContext,
     useShowController,
 } from 'react-admin';
-import { Link, useHistory } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { activationModeChoices } from '../../components/ActivationMode';
 import ResourceTitle from '../../components/ResourceTitle';
 import { FRIENDLY_PARAMETERS, useJSONSetting } from '../../settings';
@@ -30,7 +25,7 @@ import { ActivateImmediateIcon, ActivateScheduledIcon } from '../../icons';
 import dataProvider from '../../dataProvider';
 import ChannelMappingMatrix from './ChannelMappingMatrix';
 
-const DevicesEditActions = ({ basePath, id }) => {
+const DevicesEditActions = ({ showPath }) => {
     const theme = useTheme();
     return (
         <TopToolbar
@@ -47,20 +42,23 @@ const DevicesEditActions = ({ basePath, id }) => {
             <ShowButton
                 label="Show"
                 component={Link}
-                to={`${basePath}/${id}/show/active_map`}
+                to={`${showPath}/active_map`}
             />
         </TopToolbar>
     );
 };
 
-const DevicesEditView = props => {
-    const { record } = useRecordContext();
+const DevicesEditView = () => {
+    const record = useRecordContext();
+    const resource = useResourceContext();
+    const location = useLocation();
+    const createPath = useCreatePath();
     const activeMap = get(record, '$active.map');
     const [draftMap, setDraftMap] = useState();
     const [activationMode, setActivationMode] = useState('activate_immediate');
     const [requestedTime, setRequestedTime] = useState('');
     const [activating, setActivating] = useState(false);
-    const history = useHistory();
+    const navigate = useNavigate();
     const notify = useNotify();
     const refresh = useRefresh();
     const theme = useTheme();
@@ -82,6 +80,9 @@ const DevicesEditView = props => {
     );
 
     if (!record || !draftMap) return <Loading />;
+
+    const showPath = createPath({ resource, id: record.id, type: 'show' });
+    const editPath = createPath({ resource, id: record.id, type: 'edit' });
 
     const handleMap = (
         inputId,
@@ -109,8 +110,8 @@ const DevicesEditView = props => {
     const activate = async () => {
         setActivating(true);
         try {
-            await dataProvider('UPDATE', props.resource, {
-                id: props.id,
+            await dataProvider('UPDATE', resource, {
+                id: record.id,
                 data: {
                     ...record,
                     $active: { map: draftMap },
@@ -125,17 +126,15 @@ const DevicesEditView = props => {
                 scheduled
                     ? 'Channel Mapping activation scheduled'
                     : 'Channel Mapping activated',
-                'info'
+                { type: 'info' }
             );
             refresh();
             // returning to Show unmounts this view, so leave `activating` set
-            history.push(
-                scheduled
-                    ? `${props.basePath}/${props.id}/show/activations`
-                    : `${props.basePath}/${props.id}/show/active_map`
+            navigate(
+                scheduled ? `${showPath}/activations` : `${showPath}/active_map`
             );
         } catch (error) {
-            notify(error.toString(), 'warning');
+            notify(error.toString(), { type: 'warning' });
             setActivating(false);
         }
     };
@@ -152,36 +151,32 @@ const DevicesEditView = props => {
                     }}
                 >
                     <Tabs
-                        value={props.location.pathname}
+                        value={location.pathname}
                         indicatorColor="primary"
                         textColor="primary"
                     >
                         <Tab
                             label="Summary"
                             component={Link}
-                            to={`${props.basePath}/${props.id}/show/`}
+                            to={`${showPath}/`}
                         />
                         <Tab
                             label="Active Map"
-                            value={props.match.url}
+                            value={editPath}
                             component={Link}
-                            to={`${props.basePath}/${props.id}/show/active_map`}
+                            to={`${showPath}/active_map`}
                         />
                         <Tab
                             label="Activations"
                             component={Link}
-                            to={`${props.basePath}/${props.id}/show/activations`}
+                            to={`${showPath}/activations`}
                         />
                     </Tabs>
                 </Paper>
                 <span style={{ flexGrow: 1 }} />
-                <DevicesEditActions {...props} />
+                <DevicesEditActions showPath={showPath} />
             </div>
-            <ShowView
-                {...props}
-                title={<ResourceTitle />}
-                actions={<Fragment />}
-            >
+            <ShowView title={<ResourceTitle />} actions={<Fragment />}>
                 <SimpleShowLayout>
                     <div
                         style={{
@@ -265,7 +260,7 @@ const DevicesEdit = props => {
     const controllerProps = useShowController(props);
     return (
         <ShowContextProvider value={controllerProps}>
-            <DevicesEditView {...props} />
+            <DevicesEditView />
         </ShowContextProvider>
     );
 };

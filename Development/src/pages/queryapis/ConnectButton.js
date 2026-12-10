@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, Menu, MenuItem } from '@material-ui/core';
+import { Button, Menu, MenuItem } from '@mui/material';
 import { useNotify } from 'react-admin';
 import get from 'lodash/get';
 import { QUERY_API, apiUrl, disabledSetting, setApiUrl } from '../../settings';

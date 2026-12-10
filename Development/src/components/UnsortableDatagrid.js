@@ -2,7 +2,7 @@ import React, { Children, cloneElement, isValidElement } from 'react';
 import { Datagrid } from 'react-admin';
 
 export const UnsortableDatagrid = ({ children, ...props }) => (
-    <Datagrid {...props}>
+    <Datagrid bulkActionButtons={false} {...props}>
         {Children.map(
             children,
             child =>

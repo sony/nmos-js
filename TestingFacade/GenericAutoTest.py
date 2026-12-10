@@ -52,7 +52,8 @@ class GenericAutoTest:
             use_rql.click()
 
         # Open menu to show link names if not already open
-        open_menu = self.driver.find_elements(By.XPATH, '//*[@title="Open menu"]')
+        open_menu = self.driver.find_elements(
+            By.XPATH, '//*[@title="Open menu" or @aria-label="Open menu"]')
         if open_menu:
             open_menu[0].click()
 
@@ -96,9 +97,7 @@ class GenericAutoTest:
         Read the transport value from a resource summary show page
         """
         try:
-            transport_element = self.driver.find_element(
-                By.XPATH,
-                "//label[normalize-space()='Transport']/following-sibling::div[1]")
+            transport_element = self.driver.find_element(By.NAME, "transport")
             return transport_element.text.strip()
         except NoSuchElementException:
             return ''
@@ -132,8 +131,8 @@ class GenericAutoTest:
         """
         connect_button = WebDriverWait(self.driver, 10).until(EC.visibility_of_element_located((By.NAME,
                                                                                                 "connect")))
-        disabled = connect_button.get_attribute("aria-disabled")
-        return True if disabled == 'false' else False
+        # MUI only sets aria-disabled on a link tab when it is disabled
+        return connect_button.get_attribute("aria-disabled") != 'true'
 
     def make_connection(self, sender):
         """

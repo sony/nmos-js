@@ -1,4 +1,4 @@
-# An NMOS Client in JavaScript [![Build Status](https://github.com/sony/nmos-js/workflows/build-test/badge.svg)][build-test]
+# An NMOS Client in JavaScript [![Build Status](https://github.com/sony/nmos-js/actions/workflows/build-test.yml/badge.svg?branch=master)][build-test]
 [build-test]: https://github.com/sony/nmos-js/actions?query=workflow%3Abuild-test
 
 ## Introduction

@@ -39,6 +39,13 @@ export const AppThemeProvider = ({ children }) => {
 
     const paletteInput = {
         info: { main: get(themePalette, 'primary.main') },
+        // the Material-UI v4 greys, where MUI's differ
+        ...(themeState.type === 'dark'
+            ? { background: { default: '#303030', paper: '#424242' } }
+            : {
+                  background: { default: '#fafafa', paper: '#fff' },
+                  text: { secondary: 'rgba(0, 0, 0, 0.54)' },
+              }),
         ...themePalette,
         mode: themeState.type,
     };
@@ -58,6 +65,43 @@ export const AppThemeProvider = ({ children }) => {
                     defaultProps: {
                         variant: 'filled',
                         margin: 'dense',
+                    },
+                },
+                // the Material-UI v4 light greys; MUI's are lighter
+                MuiFilledInput: {
+                    styleOverrides: {
+                        root: isDark
+                            ? {}
+                            : {
+                                  backgroundColor: 'rgba(0, 0, 0, 0.09)',
+                                  '&:hover': {
+                                      backgroundColor: 'rgba(0, 0, 0, 0.13)',
+                                      '@media (hover: none)': {
+                                          backgroundColor:
+                                              'rgba(0, 0, 0, 0.09)',
+                                      },
+                                  },
+                                  '&.Mui-focused': {
+                                      backgroundColor: 'rgba(0, 0, 0, 0.09)',
+                                  },
+                                  '&.Mui-disabled': {
+                                      backgroundColor: 'rgba(0, 0, 0, 0.12)',
+                                  },
+                              },
+                    },
+                },
+                // otherwise the dark theme paints the app bar as paper
+                MuiAppBar: {
+                    defaultProps: {
+                        enableColorOnDark: true,
+                    },
+                },
+                // otherwise dark paper is lightened according to its elevation
+                MuiPaper: {
+                    styleOverrides: {
+                        root: {
+                            backgroundImage: 'none',
+                        },
                     },
                 },
                 // react-admin only sets this in its own theme

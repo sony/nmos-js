@@ -36,7 +36,12 @@ export const PaginationButton = ({
     };
 
     return (
-        <Button onClick={() => nextPage(rel)} disabled={!enabled} name={rel}>
+        <Button
+            color="inherit"
+            onClick={() => nextPage(rel)}
+            disabled={!enabled}
+            name={rel}
+        >
             {getIcon(rel)}
             {label}
         </Button>

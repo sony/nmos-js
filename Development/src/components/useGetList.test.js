@@ -1,5 +1,5 @@
 import React from 'react';
-import { useDelete } from 'react-admin';
+import { useDelete, useRefresh } from 'react-admin';
 import { act, screen, waitFor } from '@testing-library/react';
 import { renderWithAdmin } from '../testUtils';
 import useGetList from './useGetList';
@@ -140,6 +140,33 @@ describe('useGetList', () => {
         });
         await waitFor(() => expect(onSuccess).toHaveBeenCalled());
 
+        expect(latest.list.url).toBe(response.url);
+        expect(latest.list.pagination).toEqual(response.pagination);
+    });
+
+    it('keeps the last records when a refresh fails', async () => {
+        const getList = jest
+            .fn()
+            .mockResolvedValueOnce(response)
+            .mockRejectedValue(new Error('No registry'));
+        const latest = {};
+        const ListWithRefresh = () => {
+            latest.list = useGetList({ resource: 'nodes', filter: {} });
+            latest.refresh = useRefresh();
+            return null;
+        };
+        renderWithAdmin(<ListWithRefresh />, {
+            dataProvider: { getList },
+            resources: [{ name: 'nodes' }],
+        });
+        await waitFor(() => expect(latest.list.url).toBe(response.url));
+
+        act(() => latest.refresh());
+
+        expect(await screen.findByText('No registry')).toBeInTheDocument();
+        expect(latest.list.error).toEqual(new Error('No registry'));
+        expect(latest.list.ids).toEqual(['node-b', 'node-a']);
+        expect(latest.list.total).toBe(2);
         expect(latest.list.url).toBe(response.url);
         expect(latest.list.pagination).toEqual(response.pagination);
     });

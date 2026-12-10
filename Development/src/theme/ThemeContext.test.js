@@ -1,6 +1,8 @@
 import React, { useContext } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { AppBar, FilledInput, Paper } from '@mui/material';
 import { useTheme } from '@mui/styles';
+import CONFIG from '../config.json';
 import { AppThemeProvider, ThemeContext } from './ThemeContext';
 
 const ThemeConsumer = () => {
@@ -20,8 +22,19 @@ const renderTheme = () =>
         </AppThemeProvider>
     );
 
+// the palette that build-nmos-cpp patches into config.json
+const buildNmosCppPalette = {
+    primary: { main: '#76b900', contrastText: '#fff' },
+    secondary: { main: '#76b900', contrastText: '#fff' },
+};
+const standardPalette = CONFIG.palette;
+
 beforeEach(() => {
     window.localStorage.clear();
+});
+
+afterEach(() => {
+    CONFIG.palette = standardPalette;
 });
 
 describe('AppThemeProvider', () => {
@@ -49,5 +62,90 @@ describe('AppThemeProvider', () => {
         renderTheme();
 
         expect(screen.getByRole('button')).toHaveTextContent('dark dark');
+    });
+});
+
+describe.each([
+    ['standard', standardPalette],
+    ['build-nmos-cpp', buildNmosCppPalette],
+])('AppThemeProvider with the %s palette', (name, palette) => {
+    const renderInTheme = (mode, ui) => {
+        CONFIG.palette = palette;
+        window.localStorage.setItem('theme', JSON.stringify({ type: mode }));
+        const Themed = () => ui;
+        return render(
+            <AppThemeProvider>
+                <Themed />
+            </AppThemeProvider>
+        );
+    };
+
+    // react-admin's app bar is secondary unless told otherwise
+    it.each(['light', 'dark'])(
+        'paints the app bar in the secondary colour in the %s theme',
+        mode => {
+            renderInTheme(mode, <AppBar color="secondary">Title</AppBar>);
+
+            expect(screen.getByText('Title')).toHaveStyle({
+                backgroundColor: palette.secondary.main,
+                color: palette.secondary.contrastText,
+            });
+        }
+    );
+
+    it.each([
+        ['light', '#fafafa', '#fff'],
+        ['dark', '#303030', '#424242'],
+    ])(
+        'keeps the Material-UI v4 backgrounds in the %s theme',
+        (mode, pageBackground, paperBackground) => {
+            const BackgroundConsumer = () => {
+                const { background } = useTheme().palette;
+                return `${background.default} ${background.paper}`;
+            };
+            renderInTheme(mode, <BackgroundConsumer />);
+
+            expect(
+                screen.getByText(`${pageBackground} ${paperBackground}`)
+            ).toBeInTheDocument();
+        }
+    );
+
+    it.each([
+        ['light', 'rgba(0, 0, 0, 0.54)'],
+        ['dark', 'rgba(255, 255, 255, 0.7)'],
+    ])(
+        'keeps the Material-UI v4 secondary text in the %s theme',
+        (mode, secondaryText) => {
+            const TextConsumer = () => useTheme().palette.text.secondary;
+            renderInTheme(mode, <TextConsumer />);
+
+            expect(screen.getByText(secondaryText)).toBeInTheDocument();
+        }
+    );
+
+    it.each([
+        ['light', 'rgba(0, 0, 0, 0.09)'],
+        ['dark', 'rgba(255, 255, 255, 0.09)'],
+    ])(
+        'keeps the Material-UI v4 filled input background in the %s theme',
+        (mode, inputBackground) => {
+            renderInTheme(mode, <FilledInput defaultValue="Input" />);
+
+            expect(
+                screen
+                    .getByDisplayValue('Input')
+                    .closest('.MuiFilledInput-root')
+            ).toHaveStyle({ backgroundColor: inputBackground });
+        }
+    );
+
+    it('draws dark cards without the elevation overlay', () => {
+        renderInTheme('dark', <Paper elevation={4}>Card</Paper>);
+
+        expect(screen.getByText('Card')).toHaveStyle({
+            backgroundColor: '#424242',
+            backgroundImage: 'none',
+        });
     });
 });

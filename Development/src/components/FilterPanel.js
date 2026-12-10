@@ -699,6 +699,7 @@ const FilterPanel = ({
                 ))}
             </div>
             <Button
+                color="inherit"
                 size="small"
                 onClick={handleClick}
                 style={{

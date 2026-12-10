@@ -1,3 +1,4 @@
+import { RefreshButton } from 'react-admin';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { renderWithAdmin } from '../testUtils';
 import { DevicesList } from './devices';
@@ -119,14 +120,14 @@ const listPages = [
 const pageURL = name => `http://registry.local/${name}?paging.limit=10`;
 const nextPageURL = name => `http://registry.local/${name}?paging.since=1`;
 
-const renderListPage = ({ name, list, record }) => {
+const renderListPage = ({ name, list, record }, ui = null) => {
     const getList = jest.fn().mockResolvedValue({
         data: [record],
         total: 1,
         url: pageURL(name),
         pagination: { next: nextPageURL(name) },
     });
-    const rendered = renderWithAdmin(null, {
+    const rendered = renderWithAdmin(ui, {
         dataProvider: { getList },
         initialPath: `/${name}`,
         resources: [{ name, list, show: () => null }],
@@ -146,6 +147,17 @@ describe.each(listPages)('$name list', page => {
         expect(getLocation().pathname).toBe(
             `/${page.name}/${page.record.id}/show`
         );
+    });
+
+    it('keeps showing its records when a refresh fails', async () => {
+        const { getList } = renderListPage(page, <RefreshButton />);
+        await screen.findByText(page.linkText);
+        getList.mockRejectedValue(new Error('No registry'));
+
+        fireEvent.click(screen.getByRole('button', { name: /refresh/i }));
+
+        expect(await screen.findByText('No registry')).toBeInTheDocument();
+        expect(screen.getByText(page.linkText)).toBeInTheDocument();
     });
 
     it('offers the raw response of the current page', async () => {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import FilterPanel, { AutocompleteFilter, StringFilter } from './FilterPanel';
 
 const TITLE = 'Basic query syntax does not support multiple values';
@@ -59,5 +59,16 @@ describe('comma in a text filter', () => {
         rerender(props(false));
         expect(titled(container)).not.toBeNull();
         expect(input(container)).toHaveAttribute('aria-invalid', 'true');
+    });
+});
+
+describe('filter button', () => {
+    // Material-UI v4 buttons took the text colour by default, MUI v5 buttons
+    // take the primary colour
+    it('takes the text colour rather than the primary colour', () => {
+        panel(true, <StringFilter source="label" />);
+        expect(
+            screen.getByRole('button', { name: 'Filters' }).className
+        ).not.toMatch(/Primary/);
     });
 });

@@ -52,17 +52,18 @@ const useGetList = props => {
         }
     }, [error, notify]);
 
-    const data = (!error && response && response.data) || [];
+    // a failed refresh keeps the last response, as react-query does
+    const data = (response && response.data) || [];
     return {
         data,
         error: error || null,
         ids: data.map(record => record.id),
         loading: isFetching,
         loaded: !isPending,
-        pagination: response && !error ? response.pagination : undefined,
+        pagination: response ? response.pagination : undefined,
         resource,
-        total: response && !error ? response.total : undefined,
-        url: response && !error ? response.url : undefined,
+        total: response ? response.total : undefined,
+        url: response ? response.url : undefined,
     };
 };
 

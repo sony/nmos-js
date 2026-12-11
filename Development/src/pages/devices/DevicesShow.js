@@ -29,7 +29,7 @@ import {
     Tabs,
     Typography,
 } from '@mui/material';
-import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom';
+import { Link, Route, Routes, useLocation, useParams } from 'react-router';
 import { get, isEmpty, map } from 'lodash';
 import { useTheme } from '@mui/styles';
 import emphasizedPaper from '../../theme/emphasizedPaper';

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { Button, TopToolbar } from 'react-admin';
 import { useTheme } from '@mui/styles';
 import ShowIcon from '@mui/icons-material/RemoveRedEye';

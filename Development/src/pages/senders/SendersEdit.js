@@ -1,5 +1,5 @@
 import React, { Fragment } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router';
 import { Paper, Tab, Tabs } from '@mui/material';
 import {
     BooleanInput,

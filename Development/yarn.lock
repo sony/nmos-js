@@ -622,19 +622,34 @@
     "@jridgewell/resolve-uri" "^3.1.0"
     "@jridgewell/sourcemap-codec" "^1.4.14"
 
+"@marmelab/decode-uri-component@^0.2.3":
+  version "0.2.3"
+  resolved "https://registry.yarnpkg.com/@marmelab/decode-uri-component/-/decode-uri-component-0.2.3.tgz#bfda8035756a67756f81cb58015380f6e4013da1"
+  integrity sha512-BjmEp5HrPGBkEAynNFiuVN7j+usGzVLVsfX6Fhd5HJEnt9ZVY4WxNg+hRI8Rpa5TTJytKBkhBtR5w7RE2fGRXA==
+
+"@marmelab/query-string@^7.1.4":
+  version "7.1.4"
+  resolved "https://registry.yarnpkg.com/@marmelab/query-string/-/query-string-7.1.4.tgz#1643dab2b440e9eeb5a7ff200e544cad45f41801"
+  integrity sha512-NFxF0+/ik9hkQ4dDGZ8HIr0/WtDfYnW8HAIRVBVojIHH90mWVED9oW9NHEnh/VzcU/Mf47HS+Gtz/OFpoSd7yQ==
+  dependencies:
+    "@marmelab/decode-uri-component" "^0.2.3"
+    filter-obj "^1.1.0"
+    split-on-first "^1.0.0"
+    strict-uri-encode "^2.0.0"
+
 "@mui/core-downloads-tracker@^5.18.0":
   version "5.18.0"
   resolved "https://registry.yarnpkg.com/@mui/core-downloads-tracker/-/core-downloads-tracker-5.18.0.tgz#85019a8704b0f63305fc5600635ee663810f2b66"
   integrity sha512-jbhwoQ1AY200PSSOrNXmrFCaSDSJWP7qk6urkTmIirvRXDROkqe+QwcLlUiw/PrREwsIF/vm3/dAXvjlMHF0RA==
 
-"@mui/icons-material@^5.16.12 || ^6.0.0 || ^7.0.0", "@mui/icons-material@^5.18.0":
+"@mui/icons-material@^5.16.12 || ^6.0.0 || ^7.0.0 || ^9.0.0", "@mui/icons-material@^5.18.0":
   version "5.18.0"
   resolved "https://registry.yarnpkg.com/@mui/icons-material/-/icons-material-5.18.0.tgz#97d87f1b7bee5fa7b9ba844518631de3112c1e57"
   integrity sha512-1s0vEZj5XFXDMmz3Arl/R7IncFqJ+WQ95LDp1roHWGDE2oCO3IS4/hmiOv1/8SD9r6B7tv9GLiqVZYHo+6PkTg==
   dependencies:
     "@babel/runtime" "^7.23.9"
 
-"@mui/material@^5.16.12 || ^6.0.0 || ^7.0.0", "@mui/material@^5.18.0":
+"@mui/material@^5.16.12 || ^6.0.0 || ^7.0.0 || ^9.0.0", "@mui/material@^5.18.0":
   version "5.18.0"
   resolved "https://registry.yarnpkg.com/@mui/material/-/material-5.18.0.tgz#71e72d52338252edc6f8d9461e04fdf0d61905cd"
   integrity sha512-bbH/HaJZpFtXGvWg3TsBWG4eyt3gah3E7nCNU8GLyRjVoWcA91Vm/T+sjHfUcwgJSw9iLtucfHBoq+qW/T30aA==
@@ -1555,11 +1570,6 @@ decimal.js@^10.6.0:
   resolved "https://registry.yarnpkg.com/decimal.js/-/decimal.js-10.6.0.tgz#e649a43e3ab953a72192ff5983865e509f37ed9a"
   integrity sha512-YpgQiITW3JXGntzdUmyUR1V812Hn8T1YVXhCu+wO3OpS4eU9l4YdD3qjyiKdV6mvV29zapkMeD390UVEf2lkUg==
 
-decode-uri-component@^0.2.2:
-  version "0.2.2"
-  resolved "https://registry.yarnpkg.com/decode-uri-component/-/decode-uri-component-0.2.2.tgz#e69dbe25d37941171dd540e024c444cd5188e1e9"
-  integrity sha512-FqUYQ+8o158GyGTrMFJms9qh3CqTKvAqgqsTnkLI8sKu0028orqBhxNMFkFen0zGyg6epACD32pjVk58ngIErQ==
-
 deep-diff@^1.0.2:
   version "1.0.2"
   resolved "https://registry.yarnpkg.com/deep-diff/-/deep-diff-1.0.2.tgz#afd3d1f749115be965e89c63edc7abb1506b9c26"
@@ -1635,7 +1645,7 @@ dom-helpers@^5.0.1:
     "@babel/runtime" "^7.8.7"
     csstype "^3.0.2"
 
-dompurify@^3.2.4:
+dompurify@^3.4.17:
   version "3.5.1"
   resolved "https://registry.yarnpkg.com/dompurify/-/dompurify-3.5.1.tgz#554f0ec067e61a0952c4d922e4a89b0809331558"
   integrity sha512-9fRTM0QJhaSDzR2y4Ym59AW3J3wvNIsQrFQmDilCsExEA/Daks2t5UXh75tE38PB7v8S2/3+JP1UT89Zo9YvEg==
@@ -3247,7 +3257,7 @@ lodash.merge@^4.6.2:
   resolved "https://registry.yarnpkg.com/lodash.merge/-/lodash.merge-4.6.2.tgz#558aa53b43b661e1925a0afdfa36a9a1085fe57a"
   integrity sha512-0KpjqXRVvrYyCsX1swR/XTK0va6VQkQM6MNo7PqW77ByjAhoARA8EfrP1N4+KlKj8YS0ZUCtRT/YUuhyYDujIQ==
 
-lodash@^4.17.21, lodash@~4.17.5, lodash@~4.18.1:
+lodash@^4.17.21, lodash@~4.18.1:
   version "4.18.1"
   resolved "https://registry.yarnpkg.com/lodash/-/lodash-4.18.1.tgz#ff2b66c1f6326d59513de2407bf881439812771c"
   integrity sha512-dMInicTPVE8d1e5otfwmmjlxkZoUpiVLwyeTdUsi/Caj/gfzzblBcCE5sRHV/AsjuCmxWrte2TNGSYuCeCq+0Q==
@@ -3637,81 +3647,69 @@ punycode@^2.3.1:
   resolved "https://registry.yarnpkg.com/punycode/-/punycode-2.3.1.tgz#027422e2faec0b25e1549c3e1bd8309b9133b6e5"
   integrity sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==
 
-query-string@^7.1.3:
-  version "7.1.3"
-  resolved "https://registry.yarnpkg.com/query-string/-/query-string-7.1.3.tgz#a1cf90e994abb113a325804a972d98276fe02328"
-  integrity sha512-hh2WYhq4fi8+b+/2Kg9CEge4fDPvHS534aOOvOZeQ3+Vf2mCFsaFBYj0i+iXcAq6I9Vzp5fjMFBlONvayDC1qg==
+ra-core@^5.15.8:
+  version "5.15.8"
+  resolved "https://registry.yarnpkg.com/ra-core/-/ra-core-5.15.8.tgz#f9232578ee87d9628a49a5c02537f883fc0b1e67"
+  integrity sha512-cRTycnC3bC0cZt6WghA4tNzMDnKC6TYHRX4TdwRjpfknn6UsgRmM2kWuwuwhbUKIwyYte2G9Kqy/URIT3iBCZQ==
   dependencies:
-    decode-uri-component "^0.2.2"
-    filter-obj "^1.1.0"
-    split-on-first "^1.0.0"
-    strict-uri-encode "^2.0.0"
-
-ra-core@^5.12.3, ra-core@~5.12.3:
-  version "5.12.3"
-  resolved "https://registry.yarnpkg.com/ra-core/-/ra-core-5.12.3.tgz#2fe162d800860e1134cc06be892988be833b2e07"
-  integrity sha512-P9cLaiAtbiJ+BoJsP/o+YoOjsH1dLminGIjOntXZDkhFVYb1MvGZD1r8Me5rLyXsvPUKwuhhsYKC83g0IZVB0Q==
-  dependencies:
-    "@tanstack/react-query" "^5.83.0"
+    "@marmelab/query-string" "^7.1.4"
     date-fns "^3.6.0"
     eventemitter3 "^5.0.1"
     inflection "^3.0.0"
     jsonexport "^3.2.0"
     lodash "^4.17.21"
-    query-string "^7.1.3"
     react-error-boundary "^4.0.13"
     react-is "^18.2.0 || ^19.0.0"
 
-ra-i18n-polyglot@^5.12.3, ra-i18n-polyglot@~5.12.3:
-  version "5.12.3"
-  resolved "https://registry.yarnpkg.com/ra-i18n-polyglot/-/ra-i18n-polyglot-5.12.3.tgz#e602f017607f34df470af8a95fd14925e18c4ff2"
-  integrity sha512-4VfajtIVRUz4HFo3uh9RKFYBd9mOQG/oPF/rJhi0dXUDrv+ds2jqzHWPsGuK8F4fiUSxNOqiLVMqM6XxI8xHSg==
+ra-i18n-polyglot@^5.15.8:
+  version "5.15.8"
+  resolved "https://registry.yarnpkg.com/ra-i18n-polyglot/-/ra-i18n-polyglot-5.15.8.tgz#091138e06589693215aa101e520b983866853a66"
+  integrity sha512-1HbMg1tQuqmO9GSocS/hJQEjhtjs6XUWO4Mo2kPhune2Rqhd9dcMP39NgNUJpQykTGGorDqkgUV99jzX4i4kaw==
   dependencies:
     node-polyglot "^2.2.2"
-    ra-core "^5.12.3"
+    ra-core "^5.15.8"
 
-ra-language-english@^5.12.3, ra-language-english@~5.12.3:
-  version "5.12.3"
-  resolved "https://registry.yarnpkg.com/ra-language-english/-/ra-language-english-5.12.3.tgz#a3dc82e1d4e229da9fecbe6fdf2f708cff0b2850"
-  integrity sha512-bhp9ppvZovGTK7forDOWsJjwnt7EXt2dJ09Vyl4YUebZp5QQQmVmukki9cqS6sNlvFrI2MTKwE85Tcuciwx9qQ==
+ra-language-english@^5.15.8:
+  version "5.15.8"
+  resolved "https://registry.yarnpkg.com/ra-language-english/-/ra-language-english-5.15.8.tgz#07d0f7d95d68efd22890d3967dde9faa5fc4d164"
+  integrity sha512-9ZBUhRLSxotuKK9o81NCo/eXKgnxw41FCWgGy2gJWM8C0RJuRDmleh/8/X4xSR8i3MssIIyNPWx2ykmG0cXhOw==
   dependencies:
-    ra-core "^5.12.3"
+    ra-core "^5.15.8"
 
-ra-ui-materialui@^5.12.3, ra-ui-materialui@~5.12.3:
-  version "5.12.3"
-  resolved "https://registry.yarnpkg.com/ra-ui-materialui/-/ra-ui-materialui-5.12.3.tgz#852db2cca0fda0264353cdaa70bb11f3a3868df1"
-  integrity sha512-8L949AoGisSe3R/XfMAqFyIqINIAk5PyXeHxaF6aqXPAX7cmF67tsVxFozRG2jTGJKve5dov95xekSUJUMQwjg==
+ra-ui-materialui@^5.15.8:
+  version "5.15.8"
+  resolved "https://registry.yarnpkg.com/ra-ui-materialui/-/ra-ui-materialui-5.15.8.tgz#5321f692931106161ee32f37d535e822be82473a"
+  integrity sha512-hObOz36YpDAUnKX+dmVLiSdXEKLDZ1sTUl44O2JQqw9Q33VDAj1hc83eduKaiAWnVFBS55F5E3WLs+2G8265kg==
   dependencies:
-    "@tanstack/react-query" "^5.83.0"
+    "@marmelab/query-string" "^7.1.4"
     autosuggest-highlight "^3.1.1"
     clsx "^2.1.1"
     css-mediaquery "^0.1.2"
     diacritic "^0.0.2"
-    dompurify "^3.2.4"
+    dompurify "^3.4.17"
     inflection "^3.0.0"
     jsonexport "^3.2.0"
-    lodash "~4.17.5"
-    query-string "^7.1.3"
+    lodash "~4.18.1"
     react-dropzone "^14.2.3"
     react-error-boundary "^4.0.13"
     react-hotkeys-hook "^5.1.0"
     react-transition-group "^4.4.5"
 
-react-admin@~5.12.3:
-  version "5.12.3"
-  resolved "https://registry.yarnpkg.com/react-admin/-/react-admin-5.12.3.tgz#3a0d4c4513ae9e19342d38f7aeddabe9fe78f46a"
-  integrity sha512-aBopmzSdaH+8kZ9Us3xYC8BSxl3CsNxOva1b79AFezc18ae5Oe84k1LoyvqpGZl0iCtAPt/OQfrLtfPV8uA0Ew==
+react-admin@^5.15.8:
+  version "5.15.8"
+  resolved "https://registry.yarnpkg.com/react-admin/-/react-admin-5.15.8.tgz#33ae605cde7158d2d72e71a03802f9099c00bbf9"
+  integrity sha512-Ux0hCN6IdyvObin14no6I5/PbgQ/Qr/bRr6XvMLTXgtt+X6vv4CNqsuFqUN5ZHBM78UO2Pz461U0YkuIaXDnmg==
   dependencies:
     "@emotion/react" "^11.14.0"
     "@emotion/styled" "^11.14.0"
-    "@mui/icons-material" "^5.16.12 || ^6.0.0 || ^7.0.0"
-    "@mui/material" "^5.16.12 || ^6.0.0 || ^7.0.0"
+    "@mui/icons-material" "^5.16.12 || ^6.0.0 || ^7.0.0 || ^9.0.0"
+    "@mui/material" "^5.16.12 || ^6.0.0 || ^7.0.0 || ^9.0.0"
     "@tanstack/react-query" "^5.83.0"
-    ra-core "^5.12.3"
-    ra-i18n-polyglot "^5.12.3"
-    ra-language-english "^5.12.3"
-    ra-ui-materialui "^5.12.3"
-    react-hook-form "^7.53.0"
+    ra-core "^5.15.8"
+    ra-i18n-polyglot "^5.15.8"
+    ra-language-english "^5.15.8"
+    ra-ui-materialui "^5.15.8"
+    react-hook-form "^7.72.0"
     react-router "^6.28.1 || ^7.1.1"
     react-router-dom "^6.28.1 || ^7.1.1"
 
@@ -3739,7 +3737,7 @@ react-error-boundary@^4.0.13:
   dependencies:
     "@babel/runtime" "^7.12.5"
 
-react-hook-form@^7.53.0, react-hook-form@^7.72.0:
+react-hook-form@^7.72.0:
   version "7.92.0"
   resolved "https://registry.yarnpkg.com/react-hook-form/-/react-hook-form-7.92.0.tgz#6d4ef30192906d7f2318ff57eef17e83e35b09f1"
   integrity sha512-O5ILyY5fYHN7N13Pfxpe55KboyNFsJdM03BHpshQkClJd8raugiAUGY7VjifITrfhVxyx81ko25azXCoayhf1w==

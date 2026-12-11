@@ -7,26 +7,24 @@ import { getJSONSetting } from './settings';
 import { AppThemeProvider } from './theme/ThemeContext';
 import App from './App';
 
-const mockDataProvider = jest.fn();
+const mockDataProvider = vi.fn();
 
-// react-admin only adapts a legacy dataProvider that is an instanceof Function,
-// which a jest.fn from outside the test environment is not
-jest.mock('./dataProvider', () => ({
-    __esModule: true,
-    ...jest.requireActual('./dataProvider'),
+// vi.mock factories run before this module's variables are initialised, so
+// the mock is only reached when the dataProvider is called
+vi.mock('./dataProvider', async importOriginal => ({
+    ...(await importOriginal()),
     default: (...args) => mockDataProvider(...args),
 }));
 
-jest.mock('./authProvider', () => ({
-    __esModule: true,
-    ...jest.requireActual('./authProvider'),
+vi.mock('./authProvider', async importOriginal => ({
+    ...(await importOriginal()),
     default: {
-        login: jest.fn(),
-        logout: jest.fn(),
-        checkAuth: jest.fn(),
-        checkError: jest.fn(),
-        getIdentity: jest.fn(),
-        getPermissions: jest.fn(),
+        login: vi.fn(),
+        logout: vi.fn(),
+        checkAuth: vi.fn(),
+        checkError: vi.fn(),
+        getIdentity: vi.fn(),
+        getPermissions: vi.fn(),
     },
 }));
 

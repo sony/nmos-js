@@ -3,10 +3,9 @@ import { recordsDataProvider, renderWithAdmin } from '../../testUtils';
 import nmosDataProvider from '../../dataProvider';
 import { DevicesEdit, DevicesShow } from '.';
 
-jest.mock('../../dataProvider', () => ({
-    __esModule: true,
-    ...jest.requireActual('../../dataProvider'),
-    default: jest.fn(),
+vi.mock('../../dataProvider', async importOriginal => ({
+    ...(await importOriginal()),
+    default: vi.fn(),
 }));
 
 const channelMappingAPI = 'http://node.local/x-nmos/channelmapping/v1.0';
@@ -101,7 +100,7 @@ const tab = name => screen.getByRole('tab', { name });
 
 beforeEach(() => {
     window.localStorage.clear();
-    global.fetch = jest.fn().mockRejectedValue(new TypeError('offline'));
+    global.fetch = vi.fn().mockRejectedValue(new TypeError('offline'));
 });
 
 afterEach(() => {
@@ -199,7 +198,7 @@ describe('DevicesShow', () => {
 
 describe('DevicesEdit', () => {
     afterEach(() => {
-        jest.restoreAllMocks();
+        vi.restoreAllMocks();
     });
 
     const renderEdit = async () => {
@@ -236,14 +235,12 @@ describe('DevicesEdit', () => {
 
     it('activates a changed map and returns to the active map', async () => {
         // the matrix only renders the cells inside its measured viewport
-        jest.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(
+        vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(
             1000
         );
-        jest.spyOn(
-            HTMLElement.prototype,
-            'clientHeight',
-            'get'
-        ).mockReturnValue(700);
+        vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(
+            700
+        );
         nmosDataProvider.mockResolvedValue({ data: device });
         const { getLocation } = await renderEdit();
         for (const expand of screen.getAllByRole('button', {

@@ -3,10 +3,9 @@ import { recordsDataProvider, renderWithAdmin } from '../../testUtils';
 import nmosDataProvider from '../../dataProvider';
 import { ReceiversEdit, ReceiversShow } from '.';
 
-jest.mock('../../dataProvider', () => ({
-    __esModule: true,
-    ...jest.requireActual('../../dataProvider'),
-    default: jest.fn(),
+vi.mock('../../dataProvider', async importOriginal => ({
+    ...(await importOriginal()),
+    default: vi.fn(),
 }));
 
 const connectionAPI =
@@ -106,7 +105,7 @@ const tab = name => screen.getByRole('tab', { name });
 
 beforeEach(() => {
     window.localStorage.clear();
-    global.fetch = jest.fn().mockRejectedValue(new TypeError('offline'));
+    global.fetch = vi.fn().mockRejectedValue(new TypeError('offline'));
 });
 
 afterEach(() => {

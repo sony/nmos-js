@@ -6,7 +6,7 @@ const renderCreate = () => {
     const records = { subscriptions: {} };
     const dataProvider = {
         ...recordsDataProvider(records),
-        create: jest.fn((resource, { data }) => {
+        create: vi.fn((resource, { data }) => {
             const created = { ...data, id: 'subscription-a' };
             records[resource][created.id] = created;
             return Promise.resolve({ data: created });

@@ -133,7 +133,7 @@ it('lights a heading mounted while the pointer stays on the cell', async () => {
     const matrix = document.getElementById('matrix');
     const unbind = bindMatrixCrosshair(matrix);
     const frames = [];
-    const spy = jest
+    const spy = vi
         .spyOn(window, 'requestAnimationFrame')
         .mockImplementation(callback => {
             frames.push(callback);
@@ -156,7 +156,7 @@ it('lights a heading mounted while the pointer stays on the cell', async () => {
 });
 
 it('keeps the crosshair while the pointer is on the tip', () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     document.body.innerHTML = `
         <div id="matrix"><table><tr><td id="a"></td></tr></table></div>
         <div id="tip" role="tooltip"></div>
@@ -173,15 +173,15 @@ it('keeps the crosshair while the pointer is on the tip', () => {
     cell.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
     matrix.dispatchEvent(new MouseEvent('mouseleave', { relatedTarget: tip }));
     tip.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-    jest.advanceTimersByTime(100);
+    vi.advanceTimersByTime(100);
     expect(shown()).toBe(true);
 
     document
         .getElementById('outside')
         .dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
     expect(shown()).toBe(true);
-    jest.advanceTimersByTime(100);
+    vi.advanceTimersByTime(100);
     expect(shown()).toBe(false);
     unbind();
-    jest.useRealTimers();
+    vi.useRealTimers();
 });

@@ -34,7 +34,7 @@ export const renderInForm = (ui, { initialValues } = {}) => {
 
 // a data provider over records keyed by resource and id; an update returns
 // the data it was given. The reads are not mocks, because react-admin batches
-// getMany on a timer that can fire after the test, once jest has reset them.
+// getMany on a timer that can fire after the test, once the mocks are reset.
 export const recordsDataProvider = records => ({
     getOne: (resource, { id }) => {
         const record = get(records, [resource, id]);
@@ -52,12 +52,12 @@ export const recordsDataProvider = records => ({
         );
         return Promise.resolve({ data, total: data.length });
     },
-    getList: jest.fn(resource => {
+    getList: vi.fn(resource => {
         const data = Object.values(get(records, resource, {}));
         return Promise.resolve({ data, total: data.length });
     }),
-    update: jest.fn((resource, { data }) => Promise.resolve({ data })),
-    delete: jest.fn((resource, { id }) => Promise.resolve({ data: { id } })),
+    update: vi.fn((resource, { data }) => Promise.resolve({ data })),
+    delete: vi.fn((resource, { id }) => Promise.resolve({ data: { id } })),
 });
 
 // tests reach react-admin and the router only through here, so that both can

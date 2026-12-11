@@ -28,13 +28,13 @@ describe('Device control addresses', () => {
 
     afterEach(() => {
         delete global.fetch;
-        jest.restoreAllMocks();
+        vi.restoreAllMocks();
     });
 
     it('uses whichever Connection API address answers', async () => {
         const api = 'http://192.0.2.1/x-nmos/connection/v1.1';
         const single = `${api}/single/senders/sender0`;
-        global.fetch = jest.fn(
+        global.fetch = vi.fn(
             fetchFromAddress({
                 [single]: ['active/'],
                 [`${single}/active/`]: { master_enable: true },
@@ -60,7 +60,7 @@ describe('Device control addresses', () => {
 
     it('uses whichever Channel Mapping API address answers', async () => {
         const api = 'http://192.0.2.1/x-nmos/channelmapping/v1.0';
-        jest.spyOn(fetchUtils, 'fetchJson').mockResolvedValue({
+        vi.spyOn(fetchUtils, 'fetchJson').mockResolvedValue({
             headers: new Headers(),
             json: {
                 id: 'device-channelmapping',
@@ -70,7 +70,7 @@ describe('Device control addresses', () => {
                 ),
             },
         });
-        global.fetch = jest.fn(
+        global.fetch = vi.fn(
             fetchFromAddress({
                 [`${api}/io`]: { inputs: {}, outputs: {} },
             })
@@ -106,7 +106,7 @@ describe('findApiAddress', () => {
 
     beforeEach(() => {
         window.localStorage.clear();
-        global.fetch = jest.fn();
+        global.fetch = vi.fn();
     });
 
     afterEach(() => {
@@ -281,7 +281,7 @@ describe('UPDATE devices', () => {
     };
 
     it('posts an immediate activation of the changed channels', async () => {
-        const fetchJson = jest
+        const fetchJson = vi
             .spyOn(fetchUtils, 'fetchJson')
             .mockResolvedValue({ json: { activation0: {} } });
 
@@ -310,7 +310,7 @@ describe('UPDATE devices', () => {
     });
 
     it('posts a scheduled activation with requested_time', async () => {
-        const fetchJson = jest
+        const fetchJson = vi
             .spyOn(fetchUtils, 'fetchJson')
             .mockResolvedValue({ json: { activation0: {} } });
 
@@ -356,7 +356,7 @@ describe('DELETE devices', () => {
     };
 
     it('deletes the pending activation, not the Device', async () => {
-        const fetchJson = jest
+        const fetchJson = vi
             .spyOn(fetchUtils, 'fetchJson')
             .mockResolvedValue({ json: {} });
 
@@ -387,7 +387,7 @@ describe('UPDATE receivers', () => {
             master_enable: true,
             transport_params: [{ channel_name: value }],
         });
-        const fetchJson = jest
+        const fetchJson = vi
             .spyOn(fetchUtils, 'fetchJson')
             .mockResolvedValue({ json: { id: record.id } });
         await dataProvider('UPDATE', 'receivers', {
@@ -424,7 +424,7 @@ describe('UPDATE receivers', () => {
     });
 
     const filePatch = async (previous, next) => {
-        const fetchJson = jest
+        const fetchJson = vi
             .spyOn(fetchUtils, 'fetchJson')
             .mockResolvedValue({ json: { id: record.id } });
         const staged = transport_file => ({
@@ -517,7 +517,7 @@ describe('response shapes', () => {
         { id: 'node-b', label: 'Node B' },
     ];
     const respond = (json, headers = {}) =>
-        jest
+        vi
             .spyOn(fetchUtils, 'fetchJson')
             .mockResolvedValue({ json, headers: new Headers(headers) });
 
@@ -674,7 +674,7 @@ describe('response shapes', () => {
     });
 
     it('reports the error, code and debug text of a failed request', async () => {
-        jest.spyOn(fetchUtils, 'fetchJson').mockRejectedValue({
+        vi.spyOn(fetchUtils, 'fetchJson').mockRejectedValue({
             body: { code: 400, error: 'Bad Request', debug: 'bad query' },
         });
 

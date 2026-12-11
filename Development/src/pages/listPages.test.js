@@ -121,7 +121,7 @@ const pageURL = name => `http://registry.local/${name}?paging.limit=10`;
 const nextPageURL = name => `http://registry.local/${name}?paging.since=1`;
 
 const renderListPage = ({ name, list, record }, ui = null) => {
-    const getList = jest.fn().mockResolvedValue({
+    const getList = vi.fn().mockResolvedValue({
         data: [record],
         total: 1,
         url: pageURL(name),
@@ -193,7 +193,7 @@ it('links the subscriptions list to the create page', async () => {
     const subscriptions = listPages.find(page => page.name === 'subscriptions');
     const { getLocation } = renderWithAdmin(null, {
         dataProvider: {
-            getList: jest.fn().mockResolvedValue({
+            getList: vi.fn().mockResolvedValue({
                 data: [subscriptions.record],
                 total: 1,
             }),

@@ -27,7 +27,7 @@ beforeEach(() => {
         QUERY_API,
         'http://registry.local/x-nmos/query/v1.3'
     );
-    global.fetch = jest.fn();
+    global.fetch = vi.fn();
 });
 
 afterEach(() => {

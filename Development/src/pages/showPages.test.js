@@ -131,7 +131,7 @@ const renderShowPage = ({ name, show, record }, extraResources = []) => {
 
 beforeEach(() => {
     window.localStorage.clear();
-    global.fetch = jest.fn().mockRejectedValue(new TypeError('offline'));
+    global.fetch = vi.fn().mockRejectedValue(new TypeError('offline'));
 });
 
 afterEach(() => {

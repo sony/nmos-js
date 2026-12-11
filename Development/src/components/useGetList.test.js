@@ -41,7 +41,7 @@ const requestedPaginationURLs = getList =>
 
 describe('useGetList', () => {
     it('returns the records in response order with the request details', async () => {
-        const getList = jest.fn().mockResolvedValue(response);
+        const getList = vi.fn().mockResolvedValue(response);
         const { latest } = renderList({ getList });
 
         await waitFor(() => expect(latest.list.loaded).toBe(true));
@@ -58,7 +58,7 @@ describe('useGetList', () => {
     });
 
     it('requests the resource with the filter', async () => {
-        const getList = jest.fn().mockResolvedValue(response);
+        const getList = vi.fn().mockResolvedValue(response);
         renderList({ getList, filter: { label: 'cam' } });
 
         await waitFor(() => expect(getList).toHaveBeenCalled());
@@ -67,7 +67,7 @@ describe('useGetList', () => {
     });
 
     it('follows a pagination URL until the filter changes', async () => {
-        const getList = jest.fn().mockResolvedValue(response);
+        const getList = vi.fn().mockResolvedValue(response);
         const { setProps } = renderList({
             getList,
             filter: { label: 'cam' },
@@ -95,7 +95,7 @@ describe('useGetList', () => {
     });
 
     it('delays requesting a changed filter', async () => {
-        const getList = jest.fn().mockResolvedValue(response);
+        const getList = vi.fn().mockResolvedValue(response);
         const { setProps } = renderList({ getList, filter: { label: 'c' } });
         await waitFor(() => expect(getList).toHaveBeenCalledTimes(1));
 
@@ -109,7 +109,7 @@ describe('useGetList', () => {
     it('keeps the request details when a record is deleted', async () => {
         // the first request answers, and any refetch stays in flight, so that
         // the list shows what the cache holds
-        const getList = jest
+        const getList = vi
             .fn()
             .mockResolvedValueOnce(response)
             .mockReturnValue(new Promise(() => {}));
@@ -122,7 +122,7 @@ describe('useGetList', () => {
         renderWithAdmin(<ListWithDelete />, {
             dataProvider: {
                 getList,
-                delete: jest.fn((resource, { id }) =>
+                delete: vi.fn((resource, { id }) =>
                     Promise.resolve({ data: { id } })
                 ),
             },
@@ -130,7 +130,7 @@ describe('useGetList', () => {
         });
         await waitFor(() => expect(latest.list.url).toBe(response.url));
 
-        const onSuccess = jest.fn();
+        const onSuccess = vi.fn();
         act(() => {
             latest.deleteOne(
                 'nodes',
@@ -145,7 +145,7 @@ describe('useGetList', () => {
     });
 
     it('keeps the last records when a refresh fails', async () => {
-        const getList = jest
+        const getList = vi
             .fn()
             .mockResolvedValueOnce(response)
             .mockRejectedValue(new Error('No registry'));
@@ -172,7 +172,7 @@ describe('useGetList', () => {
     });
 
     it('reports a failed request and settles on an empty list', async () => {
-        const getList = jest.fn().mockRejectedValue(new Error('No registry'));
+        const getList = vi.fn().mockRejectedValue(new Error('No registry'));
         const { latest } = renderList({ getList });
 
         expect(await screen.findByText('No registry')).toBeInTheDocument();

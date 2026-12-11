@@ -11,7 +11,7 @@ const renderToolbar = (
     activation,
     record = { $connectionAPI: connectionAPI }
 ) => {
-    const handleSubmit = jest.fn(event => event.preventDefault());
+    const handleSubmit = vi.fn(event => event.preventDefault());
     renderInForm(
         <RecordContextProvider value={record}>
             <form onSubmit={handleSubmit}>

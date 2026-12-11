@@ -2,7 +2,9 @@
   "name": "nmos-js",
   "version": "0.1.0",
   "private": true,
-  "homepage": ".",
+  "engines": {
+    "node": "^22.13 || >=24"
+  },
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
@@ -28,44 +30,35 @@
     "react-hook-form": "^7.72.0",
     "react-is": "^18.3.1",
     "react-router": "^7.18.7",
-    "react-scripts": "^5.0.1",
     "t-a-i": "^1.0.15"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test --env=jsdom",
-    "eject": "react-scripts eject",
+    "start": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest",
     "lint": "eslint --fix ./ && prettier --config .prettierrc.js --write \"src/**/*.js\" \"../nmos-bridge/**/*.js\"",
     "lint-check": "eslint ./ && prettier --config .prettierrc.js --check \"src/**/*.js\" \"../nmos-bridge/**/*.js\""
   },
   "devDependencies": {
-    "@babel/core": "^7.29.6",
-    "@babel/eslint-parser": "^7.22.10",
-    "@babel/plugin-proposal-private-property-in-object": "^7.21.0",
-    "@babel/plugin-syntax-flow": "^7.14.5",
-    "@babel/plugin-transform-react-jsx": "^7.14.9",
-    "@testing-library/jest-dom": "^5.17.0",
-    "@testing-library/react": "^14.3.1",
-    "eslint": "^8.47.0",
-    "eslint-config-prettier": "^9.0.0",
-    "eslint-config-react-app": "^7.0.1",
-    "eslint-plugin-flowtype": "^8.0.3",
-    "eslint-plugin-import": "^2.28.0",
-    "eslint-plugin-jsx-a11y": "^6.7.1",
-    "eslint-plugin-prettier": "^5.0.0",
-    "eslint-plugin-react": "^7.33.2",
-    "eslint-plugin-react-hooks": "^4.6.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "confusing-browser-globals": "^1.0.11",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-prettier": "^5.5.7",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "jsdom": "^29.1.1",
     "prettier": "^3.6.2",
-    "typescript": "^4.1.6"
-  },
-  "jest": {
-    "moduleNameMapper": {
-      "^react-router/dom$": "<rootDir>/node_modules/react-router/dist/development/dom-export.js"
-    },
-    "transformIgnorePatterns": [
-      "[/\\\\]node_modules[/\\\\](?!react-hotkeys-hook[/\\\\]).+\\.(js|jsx|mjs|cjs|ts|tsx)$"
-    ]
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   },
   "resolutions": {
     "@mui/icons-material": "^5.18.0",
@@ -78,17 +71,5 @@
     "ra-ui-materialui": "~5.12.3",
     "react-router": "^7.18.7",
     "react-router-dom": "^7.18.7"
-  },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
   }
 }

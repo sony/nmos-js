@@ -4,9 +4,8 @@ import { TRANSPORTS, transportIsOneToOne } from './ParameterRegisters';
 
 const TRANSPORT_EXAMPLE = 'urn:x-example:transport:carrier-pigeon';
 
-jest.mock('../dataProvider', () => ({
-    __esModule: true,
-    default: jest.fn(),
+vi.mock('../dataProvider', () => ({
+    default: vi.fn(),
 }));
 
 const connect = async (sender, receiver) => {
@@ -48,7 +47,7 @@ const ends = transport => ({
 
 describe('makeConnection', () => {
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
         delete TRANSPORTS[TRANSPORT_EXAMPLE];
     });
 

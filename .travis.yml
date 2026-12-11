@@ -8,4 +8,4 @@ install: yarn install
 script:
   - yarn run lint-check
   - yarn run build
-  - yarn test --coverage --watchAll=false
+  - yarn test --run --coverage

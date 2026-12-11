@@ -1,10 +1,6 @@
-import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, transformWithOxc } from 'vite';
 
-const nodeModulesDirectory = fileURLToPath(
-    new URL('./node_modules', import.meta.url)
-);
 const sourceJsFile = /^(?!.*[\\/]node_modules[\\/]).*[\\/]src[\\/].*\.js$/;
 let oxcOptions;
 
@@ -54,19 +50,22 @@ export default defineConfig({
         port: 3000,
         strictPort: true,
     },
-    // react-admin's CommonJS build would load its own CommonJS copies of
-    // react-router, react-query and react-hook-form, so the tests use its
-    // ES module build, as the app does, and every import resolves to one copy
-    ...(process.env.VITEST && {
-        resolve: { conditions: ['module-sync'] },
-    }),
-    test: {
+    resolve: {
         alias: [
+            // react-admin's ES modules default-import MUI v5 icons, whose
+            // CommonJS builds would give them the module object, not the icon
             {
-                find: /^(react-admin|ra-[\w-]+)$/,
-                replacement: `${nodeModulesDirectory}/$1/dist/esm/index.js`,
+                find: /^@mui\/icons-material\/(?!esm\/)(.*)$/,
+                replacement: '@mui/icons-material/esm/$1',
             },
         ],
+        // Node loads react-router's module-sync build for the dependencies
+        // Vitest leaves to it, such as react-router-dom, so the tests resolve
+        // the same build, or they would get a second copy of react-router
+        // without the app's Router
+        ...(process.env.VITEST && { conditions: ['module-sync'] }),
+    },
+    test: {
         environment: 'jsdom',
         // the tests expect the API URLs derived from this page URL
         environmentOptions: { jsdom: { url: 'http://localhost/' } },
@@ -76,6 +75,8 @@ export default defineConfig({
         setupFiles: './src/setupTests.js',
         server: {
             deps: {
+                // react-admin imports MUI v5 directories, such as
+                // @mui/material/styles, which Node's ES module loader rejects
                 inline: [/[\\/]node_modules[\\/](react-admin|ra-[\w-]+)[\\/]/],
             },
         },

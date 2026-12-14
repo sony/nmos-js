@@ -683,3 +683,106 @@ describe('response shapes', () => {
         ).rejects.toThrow('Bad Request - 400 - bad query');
     });
 });
+
+describe('GET_MANY basic query requests', () => {
+    const queryApi = 'http://registry.local/x-nmos/query/v1.3';
+    const nodes = [
+        { id: 'node-a', label: 'Node A' },
+        { id: 'node-b', label: 'Node B' },
+    ];
+    const reply = (json, status = 200) =>
+        new Response(JSON.stringify(json), {
+            status,
+            headers: { 'Content-Type': 'application/json' },
+        });
+
+    beforeEach(() => {
+        vi.restoreAllMocks();
+        window.localStorage.clear();
+        window.localStorage.setItem('Query API', queryApi);
+        window.localStorage.setItem('RQL', 'false');
+        global.fetch = vi.fn();
+    });
+
+    afterEach(() => {
+        delete global.fetch;
+        vi.restoreAllMocks();
+    });
+
+    it.each([404, 500])(
+        'rejects a follow-up HTTP %s response',
+        async status => {
+            global.fetch.mockImplementation(async url =>
+                new URL(url).searchParams.get('id') === 'node-b'
+                    ? reply(
+                          {
+                              code: status,
+                              error: 'Lookup failed',
+                              debug: 'node-b',
+                          },
+                          status
+                      )
+                    : reply([nodes[0]])
+            );
+
+            await expect(
+                dataProvider('GET_MANY', 'nodes', { ids: ['node-a', 'node-b'] })
+            ).rejects.toThrow(`Lookup failed - ${status} - node-b`);
+        }
+    );
+
+    it('retains requested order when follow-up responses finish out of order', async () => {
+        global.fetch
+            .mockResolvedValueOnce(reply([nodes[0]]))
+            .mockImplementationOnce(
+                () =>
+                    new Promise(resolve => {
+                        setTimeout(() => resolve(reply([nodes[0]])), 0);
+                    })
+            )
+            .mockResolvedValueOnce(reply([nodes[1]]));
+
+        const result = await dataProvider('GET_MANY', 'nodes', {
+            ids: ['node-a', 'node-b'],
+        });
+
+        expect(result).toEqual({
+            url: `${queryApi}/nodes?id=node-a`,
+            data: nodes,
+        });
+        expect(global.fetch.mock.calls.map(([url]) => url)).toEqual([
+            `${queryApi}/nodes?id=node-a`,
+            `${queryApi}/nodes?id=node-a`,
+            `${queryApi}/nodes?id=node-b`,
+        ]);
+    });
+
+    it('keeps rejecting an error from the initial request', async () => {
+        global.fetch.mockResolvedValue(
+            reply(
+                { code: 403, error: 'Forbidden', debug: 'initial query' },
+                403
+            )
+        );
+
+        await expect(
+            dataProvider('GET_MANY', 'nodes', { ids: ['node-a', 'node-b'] })
+        ).rejects.toThrow('Forbidden - 403 - initial query');
+        expect(global.fetch).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the RQL lookup as a single request', async () => {
+        window.localStorage.setItem('RQL', 'true');
+        global.fetch.mockResolvedValue(reply(nodes));
+
+        const result = await dataProvider('GET_MANY', 'nodes', {
+            ids: ['node-a', 'node-b'],
+        });
+
+        expect(result).toEqual({
+            url: `${queryApi}/nodes?query.rql=or(eq(id,node-a),eq(id,node-b))&paging.limit=1000`,
+            data: nodes,
+        });
+        expect(global.fetch).toHaveBeenCalledTimes(1);
+    });
+});

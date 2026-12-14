@@ -1142,16 +1142,13 @@ const convertHTTPResponseToDataProvider = async (
         case GET_MANY:
             if (!useRql) {
                 return await Promise.all(
-                    params.ids.map(
-                        id =>
-                            new Promise(resolve =>
-                                fetch(
-                                    resourceUrl(resource, `?id=${id}`),
-                                    fetchOptions
-                                )
-                                    .then(response => response.json())
-                                    .then(json => resolve(json[0]))
+                    params.ids.map(id =>
+                        fetchUtils
+                            .fetchJson(
+                                resourceUrl(resource, `?id=${id}`),
+                                fetchOptions
                             )
+                            .then(({ json }) => json[0])
                     )
                 ).then(response => {
                     return { url, data: response };

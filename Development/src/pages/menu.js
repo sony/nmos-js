@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react';
+import React from 'react';
 import { NavLink } from 'react-router';
 import {
     Divider,
@@ -10,7 +10,6 @@ import {
 import HomeIcon from '@mui/icons-material/Home';
 import GridOnIcon from '@mui/icons-material/GridOnSharp';
 import SettingsIcon from '@mui/icons-material/Settings';
-import { makeStyles } from '@mui/styles';
 
 import {
     DeviceIcon,
@@ -26,57 +25,37 @@ import {
 
 import labelize from '../components/labelize';
 
-const NavLinkRef = forwardRef(
-    ({ activeClassName, className, ...props }, ref) => (
-        <NavLink
-            ref={ref}
-            className={({ isActive }) =>
-                isActive ? `${className} ${activeClassName}` : className
-            }
-            {...props}
+// NavLink adds the active class to the className that MenuItem gives it
+const CustomMenuItem = ({ to, icon, label = labelize(to), ...props }) => (
+    <MenuItem
+        component={NavLink}
+        to={to}
+        sx={theme => ({
+            paddingLeft: '24px',
+            borderLeftWidth: '3px',
+            borderLeftStyle: 'solid',
+            borderLeftColor: 'transparent',
+            // wide enough that the closed sidebar shows only the icon
+            '& .MuiListItemIcon-root': {
+                minWidth: 56,
+            },
+            '&.active': {
+                borderLeftColor: theme.palette.primary.main,
+                color: theme.palette.primary.main,
+                '& .MuiListItemIcon-root': {
+                    color: theme.palette.primary.main,
+                },
+            },
+        })}
+        {...props}
+    >
+        <ListItemIcon>{icon}</ListItemIcon>
+        <ListItemText
+            primary={label}
+            primaryTypographyProps={{ noWrap: true }}
         />
-    )
+    </MenuItem>
 );
-
-const useStyles = makeStyles(theme => ({
-    root: {
-        paddingLeft: '24px',
-        borderLeftWidth: '3px',
-        borderLeftStyle: 'solid',
-        borderLeftColor: 'transparent',
-        // wide enough that the closed sidebar shows only the icon
-        '& $icon': {
-            minWidth: 56,
-        },
-    },
-    active: {
-        borderLeftColor: theme.palette.primary.main,
-        color: theme.palette.primary.main,
-        '& $icon': {
-            color: theme.palette.primary.main,
-        },
-    },
-    icon: {},
-}));
-
-const CustomMenuItem = ({ to, icon, label = labelize(to), ...props }) => {
-    const classes = useStyles();
-    return (
-        <MenuItem
-            component={NavLinkRef}
-            to={to}
-            className={classes.root}
-            activeClassName={classes.active}
-            {...props}
-        >
-            <ListItemIcon className={classes.icon}>{icon}</ListItemIcon>
-            <ListItemText
-                primary={label}
-                primaryTypographyProps={{ noWrap: true }}
-            />
-        </MenuItem>
-    );
-};
 
 const CustomMenu = () => {
     return (

@@ -1,19 +1,13 @@
 import React, { Children, cloneElement, isValidElement } from 'react';
 import PropTypes from 'prop-types';
 import { Card, CardContent, Grid } from '@mui/material';
-import makeStyles from '@mui/styles/makeStyles';
 import { useArrayInput, useSourceContext } from 'react-admin';
 
 // the cards do not grow, so they take their width from the inputs
-const useStyles = makeStyles(theme => ({
-    input: {
-        width: theme.spacing(32),
-    },
-}));
+const inputStyle = theme => ({ width: theme.spacing(32) });
 
 // Derived from react-admin component
 export const CardFormIterator = ({ children }) => {
-    const classes = useStyles();
     const { fields } = useArrayInput();
     // the inputs are given their whole source, since they do not read the
     // SourceContext as react-admin inputs do
@@ -34,7 +28,7 @@ export const CardFormIterator = ({ children }) => {
                                           label:
                                               input.props.label ||
                                               input.props.source,
-                                          className: classes.input,
+                                          sx: inputStyle,
                                       })
                                     : input
                             )}

@@ -14,7 +14,6 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material';
-import makeStyles from '@mui/styles/makeStyles';
 import { get, has } from 'lodash';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import CloseIcon from '@mui/icons-material/Close';
@@ -227,14 +226,9 @@ const TagInput = props => (
 
 // the label says what the bin icons on each row cannot, but it is the same
 // kind of action, so it gets the same colour rather than the button default
-const useStyles = makeStyles(theme => ({
-    resetAll: {
-        color: theme.palette.action.active,
-    },
-}));
+const resetAllStyle = theme => ({ color: theme.palette.action.active });
 
 const AnnotationTagsInput = ({ tags, onPatch }) => {
-    const classes = useStyles();
     const [editing, setEditing] = useState(null);
     const [values, setValues] = useState('');
     const [adding, setAdding] = useState(false);
@@ -476,7 +470,7 @@ const AnnotationTagsInput = ({ tags, onPatch }) => {
                             <TableCell />
                             <TableCell align="right">
                                 <Button
-                                    className={classes.resetAll}
+                                    sx={resetAllStyle}
                                     disabled={saving}
                                     onClick={() => onPatch({ tags: null })}
                                     size="small"

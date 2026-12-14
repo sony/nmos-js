@@ -5,7 +5,7 @@ import {
     Resource,
     convertLegacyDataProvider,
 } from 'react-admin';
-import { useTheme } from '@mui/styles';
+import { useTheme } from '@mui/material/styles';
 import { get } from 'lodash';
 import CONFIG from './config.json';
 import {

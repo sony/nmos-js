@@ -16,7 +16,7 @@ import {
     TextField,
 } from '@mui/material';
 import withStyles from '@mui/styles/withStyles';
-import { useTheme } from '@mui/styles';
+import { useTheme } from '@mui/material/styles';
 import emphasizedPaper from '../theme/emphasizedPaper';
 import { Title } from 'react-admin';
 import {

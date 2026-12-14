@@ -15,7 +15,7 @@ import {
     useShowController,
 } from 'react-admin';
 import get from 'lodash/get';
-import { useTheme } from '@mui/styles';
+import { useTheme } from '@mui/material/styles';
 import emphasizedPaper from '../../theme/emphasizedPaper';
 import { ActivationModeField } from '../../components/ActivationMode';
 import ActiveField from '../../components/ActiveField';

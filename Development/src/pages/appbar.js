@@ -21,7 +21,7 @@ import Brightness7Icon from '@mui/icons-material/Brightness7';
 import Brightness4Icon from '@mui/icons-material/Brightness4';
 import { useEditingContext } from '../components/EditingContext';
 import ThemeContext from '../theme/ThemeContext';
-import { useTheme } from '@mui/styles';
+import { useTheme } from '@mui/material/styles';
 import { disabledSetting, hiddenSetting, useJSONSetting } from '../settings';
 
 import LoginButton from '../LoginButton';

@@ -9,7 +9,7 @@ import {
 } from 'react-admin';
 import { useLocation } from 'react-router';
 import JsonIcon from '../icons/JsonIcon';
-import { useTheme } from '@mui/styles';
+import { useTheme } from '@mui/material/styles';
 import { concatUrl } from '../settings';
 import { resourceUrl } from '../dataProvider';
 

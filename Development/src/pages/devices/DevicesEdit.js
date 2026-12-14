@@ -1,6 +1,6 @@
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
 import { Button, MenuItem, Paper, Tab, Tabs, TextField } from '@mui/material';
-import { useTheme } from '@mui/styles';
+import { useTheme } from '@mui/material/styles';
 import { cloneDeep, get, isEqual, setWith } from 'lodash';
 import {
     Loading,

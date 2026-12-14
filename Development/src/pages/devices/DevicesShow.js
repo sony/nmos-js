@@ -31,7 +31,7 @@ import {
 } from '@mui/material';
 import { Link, Route, Routes, useLocation, useParams } from 'react-router';
 import { get, isEmpty, map } from 'lodash';
-import { useTheme } from '@mui/styles';
+import { useTheme } from '@mui/material/styles';
 import emphasizedPaper from '../../theme/emphasizedPaper';
 import LinkChipField from '../../components/LinkChipField';
 import AnnotationFields, {

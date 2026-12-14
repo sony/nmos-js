@@ -1,6 +1,7 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import FilterPanel, { AutocompleteFilter, StringFilter } from './FilterPanel';
+import { TRANSPORTS, parameterAutocompleteProps } from './ParameterRegisters';
 
 const TITLE = 'Basic query syntax does not support multiple values';
 
@@ -59,6 +60,27 @@ describe('comma in a text filter', () => {
         rerender(props(false));
         expect(titled(container)).not.toBeNull();
         expect(input(container)).toHaveAttribute('aria-invalid', 'true');
+    });
+});
+
+describe('parameter autocomplete', () => {
+    it('lists the register labels and picks the URN', () => {
+        render(
+            <FilterPanel
+                filter={{ transport: null }}
+                setFilter={() => {}}
+                usingRql={true}
+            >
+                <AutocompleteFilter
+                    source="transport"
+                    {...parameterAutocompleteProps(TRANSPORTS)}
+                />
+            </FilterPanel>
+        );
+        const combobox = screen.getByRole('combobox');
+        fireEvent.mouseDown(combobox);
+        fireEvent.click(screen.getByRole('option', { name: 'RTP' }));
+        expect(combobox).toHaveValue('urn:x-nmos:transport:rtp');
     });
 });
 

@@ -27,15 +27,18 @@ export const parameterAutocompleteProps = register => ({
             )
         )
     ),
-    renderOption: (option, state) => {
+    // the option is the list item Autocomplete's props go on, which select it
+    renderOption: ({ key, ...props }, option) => {
         const unversioned = unversionedParameter(option);
         const version = parameterVersion(option);
         const info = get(register, unversioned);
-        if (info) {
-            return info.label + (version ? ' ' + version : '');
-        } else {
-            return unversioned + (version ? '/' + version : '');
-        }
+        return (
+            <li key={key} {...props}>
+                {info
+                    ? info.label + (version ? ' ' + version : '')
+                    : unversioned + (version ? '/' + version : '')}
+            </li>
+        );
     },
 });
 

@@ -6,8 +6,7 @@ import {
     TableHead,
     TableRow,
 } from '@mui/material';
-import withStyles from '@mui/styles/withStyles';
-import { alpha } from '@mui/material/styles';
+import { alpha, styled } from '@mui/material/styles';
 
 import {
     MATRIX_CROSSHAIR_BAND_CLASS,
@@ -15,6 +14,7 @@ import {
 } from './matrixCrosshair';
 
 import LinkChipField from './LinkChipField';
+import { matrixButtonStyle } from './MatrixButton';
 import emphasizedPaper from '../theme/emphasizedPaper';
 
 // the layout both crosspoint matrices share: the IS-08 Channel Mapping table
@@ -81,38 +81,32 @@ export const TableHeadCell = props => <TableCell component="th" {...props} />;
 // one cell tall, as a column is one cell wide, even when a filter leaves the
 // row with only its headings; the cell matches that height so a heading
 // beside it does not change the row
-export const MatrixRow = withStyles({
-    root: {
-        height: CELL_EXTENT,
-    },
-})(TableRow);
+export const MatrixRow = styled(TableRow)({
+    height: CELL_EXTENT,
+});
 
-export const MatrixCell = withStyles(theme => ({
-    root: {
-        ...matrixCellStyle(theme),
-        height: CELL_EXTENT,
-        // the whole square reveals a control the matrix draws only on hover,
-        // so the pointer does not have to find an invisible circle
-        '&:hover button': {
-            opacity: 1,
-            transitionDuration: `${theme.transitions.duration.shorter}ms`,
-        },
+export const MatrixCell = styled(TableCell)(({ theme }) => ({
+    ...matrixCellStyle(theme),
+    height: CELL_EXTENT,
+    // the whole square reveals a control the matrix draws only on hover,
+    // so the pointer does not have to find an invisible circle
+    '&:hover button': {
+        opacity: 1,
+        transitionDuration: `${theme.transitions.duration.shorter}ms`,
     },
-}))(TableCell);
+}));
 
 // for column and row headings
-export const MatrixHeadCell = withStyles(theme => ({
-    root: {
-        ...matrixCellStyle(theme),
-        ...matrixHeadStyle(theme),
+export const MatrixHeadCell = styled(TableHeadCell)(({ theme }) => ({
+    ...matrixCellStyle(theme),
+    ...matrixHeadStyle(theme),
+    overflow: 'hidden',
+    '& > div': {
         overflow: 'hidden',
-        '& > div': {
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-        },
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap',
     },
-}))(TableHeadCell);
+}));
 
 // the columns and rows outside the viewport. Their fixed size keeps the
 // mounted cells aligned with the headings of the whole matrix.
@@ -179,19 +173,15 @@ export const cornerColumnsLabelStyle = {
 
 // column headings read top-to-bottom so names survive the narrow columns,
 // each as tall as a row heading is wide
-export const MatrixColumnHeadCell = withStyles({
-    root: {
-        height: HEADING_EXTENT,
-        verticalAlign: 'bottom',
-    },
-})(MatrixHeadCell);
+export const MatrixColumnHeadCell = styled(MatrixHeadCell)({
+    height: HEADING_EXTENT,
+    verticalAlign: 'bottom',
+});
 
 // row headings end at the grid, as column headings end at the bottom
-export const MatrixRowHeadCell = withStyles({
-    root: {
-        textAlign: 'right',
-    },
-})(MatrixHeadCell);
+export const MatrixRowHeadCell = styled(MatrixHeadCell)({
+    textAlign: 'right',
+});
 
 // `inset` is the padding or margin the content already has at the button, so
 // it is not counted again. `margin` is a chip's own margin, counted at both
@@ -274,45 +264,42 @@ export const gridEdgeRowAnchor = centre => ({
 // column, so the two strengths are chosen separately
 const CROSSHAIR_OPACITY = 0.04;
 
-export const MatrixTableContainer = withStyles(theme => {
+export const MatrixTableContainer = styled(TableContainer)(({ theme }) => {
     const crosshairWash = alpha(theme.palette.text.primary, CROSSHAIR_OPACITY);
     return {
-        root: {
-            marginTop: theme.spacing(1),
-            minWidth: '100%',
-            overflow: 'auto',
-            position: 'relative',
-            width: 0,
-            [`& .${MATRIX_CROSSHAIR_CLASS}`]: {
-                backgroundImage: `linear-gradient(${crosshairWash}, ${crosshairWash})`,
-            },
-            // the body wash, one rectangle per axis, above the cells and
-            // below the sticky headings
-            [`& .${MATRIX_CROSSHAIR_BAND_CLASS}`]: {
-                backgroundColor: crosshairWash,
-                left: 0,
-                pointerEvents: 'none',
-                position: 'absolute',
-                top: 0,
-                zIndex: 1,
-            },
+        marginTop: theme.spacing(1),
+        minWidth: '100%',
+        overflow: 'auto',
+        position: 'relative',
+        width: 0,
+        ...matrixButtonStyle(theme),
+        [`& .${MATRIX_CROSSHAIR_CLASS}`]: {
+            backgroundImage: `linear-gradient(${crosshairWash}, ${crosshairWash})`,
+        },
+        // the body wash, one rectangle per axis, above the cells and
+        // below the sticky headings
+        [`& .${MATRIX_CROSSHAIR_BAND_CLASS}`]: {
+            backgroundColor: crosshairWash,
+            left: 0,
+            pointerEvents: 'none',
+            position: 'absolute',
+            top: 0,
+            zIndex: 1,
         },
     };
-})(TableContainer);
+});
 
-export const MatrixTableHead = withStyles(theme => ({
-    root: {
-        ...matrixHeadStyle(theme),
-        // the headings along the top draw the table's top edge, all but the
-        // corner, which is the first cell of that row
-        '& > tr:first-child > th:not(:first-child)': {
-            borderTop: cellLine(theme),
-        },
-        position: 'sticky',
-        top: 0,
-        zIndex: 3,
+export const MatrixTableHead = styled(TableHead)(({ theme }) => ({
+    ...matrixHeadStyle(theme),
+    // the headings along the top draw the table's top edge, all but the
+    // corner, which is the first cell of that row
+    '& > tr:first-child > th:not(:first-child)': {
+        borderTop: cellLine(theme),
     },
-}))(TableHead);
+    position: 'sticky',
+    top: 0,
+    zIndex: 3,
+}));
 
 // fixed columns so the headings ellipsize rather than stretch the grid, and
 // separate borders so sticky headings keep their lines
@@ -324,45 +311,29 @@ export const matrixTableStyle = width => ({
 });
 
 // a chip standing on end, so its rounded ends are top and bottom
-export const VerticalLinkChipField = withStyles({
-    chip: {
-        height: 'auto',
-        maxHeight: HEADING_EXTENT - CELL_PADDING_BORDER - 2 * CHIP_MARGIN,
-        width: CHIP_EXTENT,
-        writingMode: 'vertical-rl',
-        // the label padding moved to the long axis; the cross-axis padding
-        // would squeeze the vertical text
-        '& > span': {
-            padding: `${CHIP_LABEL_PADDING}px 0`,
-        },
+export const VerticalLinkChipField = styled(LinkChipField)({
+    height: 'auto',
+    maxHeight: HEADING_EXTENT - CELL_PADDING_BORDER - 2 * CHIP_MARGIN,
+    width: CHIP_EXTENT,
+    writingMode: 'vertical-rl',
+    // the label padding moved to the long axis; the cross-axis padding
+    // would squeeze the vertical text
+    '& > span': {
+        padding: `${CHIP_LABEL_PADDING}px 0`,
     },
-})(({ classes, className, ...props }) => (
-    <LinkChipField
-        className={[className, classes.chip].filter(Boolean).join(' ')}
-        {...props}
-    />
-));
+});
 
-export const HorizontalLinkChipField = withStyles({
-    chip: {
-        maxWidth: HEADING_EXTENT - CELL_PADDING_BORDER - 2 * CHIP_MARGIN,
-    },
-})(({ classes, className, ...props }) => (
-    <LinkChipField
-        className={[className, classes.chip].filter(Boolean).join(' ')}
-        {...props}
-    />
-));
+export const HorizontalLinkChipField = styled(LinkChipField)({
+    maxWidth: HEADING_EXTENT - CELL_PADDING_BORDER - 2 * CHIP_MARGIN,
+});
 
 // a collapsed heading stands in for the grid behind it, so these icons read
 // like the grid rather than like a control
-const EllipsisIconButton = withStyles(theme => ({
-    root: {
-        '&.Mui-disabled': {
-            color: theme.palette.divider,
-        },
+const EllipsisIconButton = styled(IconButton)(({ theme }) => ({
+    '&.Mui-disabled': {
+        color: theme.palette.divider,
     },
-}))(IconButton);
+}));
 
 // Midline Horizontal Ellipsis for when columns have been collapsed
 export const HorizontalEllipsisButton = props => (

@@ -15,28 +15,27 @@ import {
     Popper,
     Typography,
 } from '@mui/material';
-import withStyles from '@mui/styles/withStyles';
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import Brightness7Icon from '@mui/icons-material/Brightness7';
 import Brightness4Icon from '@mui/icons-material/Brightness4';
 import { useEditingContext } from '../components/EditingContext';
 import ThemeContext from '../theme/ThemeContext';
-import { useTheme } from '@mui/material/styles';
+import { styled, useTheme } from '@mui/material/styles';
 import { disabledSetting, hiddenSetting, useJSONSetting } from '../settings';
 
 import LoginButton from '../LoginButton';
 
-const ThemedLinearProgress = withStyles(theme => ({
-    bar: {
-        transition: 'none',
-    },
-    colorPrimary: {
+const ThemedLinearProgress = styled(LinearProgress)(({ theme }) => ({
+    '&.MuiLinearProgress-colorPrimary': {
         backgroundColor: theme.palette.secondary.dark,
     },
-    barColorPrimary: {
+    '& .MuiLinearProgress-bar': {
+        transition: 'none',
+    },
+    '& .MuiLinearProgress-barColorPrimary': {
         backgroundColor: theme.palette.secondary.light,
     },
-}))(LinearProgress);
+}));
 
 const intervals = [
     ['Off', null],

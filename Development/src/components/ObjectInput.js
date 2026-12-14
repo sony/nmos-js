@@ -13,21 +13,19 @@ import {
     TableRow,
     Tooltip,
 } from '@mui/material';
-import withStyles from '@mui/styles/withStyles';
+import { styled } from '@mui/material/styles';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
 
-export const TableInput = withStyles(() => {
-    return {
-        input: {
-            padding: '6px 10px',
-        },
-        // when multiline, MUI also pads the root, on top of the textarea
-        multiline: {
-            padding: 0,
-        },
-    };
-})(FilledInput);
+export const TableInput = styled(FilledInput)({
+    '& .MuiFilledInput-input': {
+        padding: '6px 10px',
+    },
+    // when multiline, MUI also pads the root, on top of the textarea
+    '&.MuiFilledInput-multiline': {
+        padding: 0,
+    },
+});
 
 const ObjectInput = ({ className, label, resource, source, validate }) => {
     const {

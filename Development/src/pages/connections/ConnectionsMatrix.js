@@ -16,7 +16,7 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material';
-import withStyles from '@mui/styles/withStyles';
+import { styled } from '@mui/material/styles';
 import { unstable_batchedUpdates } from 'react-dom';
 import { Link } from 'react-router';
 import { keepPreviousData } from '@tanstack/react-query';
@@ -94,39 +94,37 @@ import {
 } from '../../settings';
 
 // the chip is inset by its own margin
-const ConnectionsDeviceColumnHeadCell = withStyles({
-    root: gridEdgeColumnHeadStyle({
+const ConnectionsDeviceColumnHeadCell = styled(MatrixColumnHeadCell)(
+    gridEdgeColumnHeadStyle({
         content: 'a > div',
         inset: CHIP_MARGIN,
         margin: CHIP_MARGIN,
-    }),
-})(MatrixColumnHeadCell);
+    })
+);
 
-const ConnectionsResourceColumnHeadCell = withStyles({
-    root: gridEdgeColumnHeadStyle({
+const ConnectionsResourceColumnHeadCell = styled(MatrixColumnHeadCell)(
+    gridEdgeColumnHeadStyle({
         button: MATCH_BUTTON_SIZE,
         content: 'a > div',
         inset: CHIP_MARGIN,
         margin: CHIP_MARGIN,
+    })
+);
+
+const ConnectionsDeviceRowHeadCell = styled(MatrixRowHeadCell)(({ theme }) => ({
+    ...stickyHeadingStyle(theme, 0),
+    // likewise the Device headings are the first cell of each row group,
+    // so they draw the table's left edge
+    borderLeft: cellLine(theme),
+    ...gridEdgeRowHeadStyle({
+        content: 'a > div',
+        inset: CHIP_MARGIN,
+        margin: CHIP_MARGIN,
     }),
-})(MatrixColumnHeadCell);
+}));
 
-const ConnectionsDeviceRowHeadCell = withStyles(theme => ({
-    root: {
-        ...stickyHeadingStyle(theme, 0),
-        // likewise the Device headings are the first cell of each row group,
-        // so they draw the table's left edge
-        borderLeft: cellLine(theme),
-        ...gridEdgeRowHeadStyle({
-            content: 'a > div',
-            inset: CHIP_MARGIN,
-            margin: CHIP_MARGIN,
-        }),
-    },
-}))(MatrixRowHeadCell);
-
-const ConnectionsResourceRowHeadCell = withStyles(theme => ({
-    root: {
+const ConnectionsResourceRowHeadCell = styled(MatrixRowHeadCell)(
+    ({ theme }) => ({
         ...stickyHeadingStyle(theme, HEADING_EXTENT),
         ...gridEdgeRowHeadStyle({
             button: MATCH_BUTTON_SIZE,
@@ -134,15 +132,13 @@ const ConnectionsResourceRowHeadCell = withStyles(theme => ({
             inset: CHIP_MARGIN,
             margin: CHIP_MARGIN,
         }),
-    },
-}))(MatrixRowHeadCell);
+    })
+);
 
-const ConnectionsCornerCell = withStyles(theme => ({
-    root: {
-        ...matrixCornerCellStyle(theme, 2),
-        ...matrixCornerStickyStyle,
-    },
-}))(TableHeadCell);
+const ConnectionsCornerCell = styled(TableHeadCell)(({ theme }) => ({
+    ...matrixCornerCellStyle(theme, 2),
+    ...matrixCornerStickyStyle,
+}));
 
 export const groupConnectionsResources = (
     resources,
@@ -386,22 +382,18 @@ const renderedGroups = (groups, expanded) =>
             : [{ group, type: 'group' }],
     }));
 
-const TooltipDivider = withStyles({
-    root: {
-        marginTop: 4,
-        marginBottom: 4,
-        backgroundColor: 'rgba(255, 255, 255, 0.12)',
-    },
-})(Divider);
+const TooltipDivider = styled(Divider)({
+    marginTop: 4,
+    marginBottom: 4,
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+});
 
-const ConstraintWarning = withStyles(theme => ({
-    root: {
-        color:
-            theme.palette.mode === 'light'
-                ? theme.palette.warning.dark
-                : theme.palette.warning.light,
-    },
-}))(Typography);
+const ConstraintWarning = styled(Typography)(({ theme }) => ({
+    color:
+        theme.palette.mode === 'light'
+            ? theme.palette.warning.dark
+            : theme.palette.warning.light,
+}));
 
 const ConnectionsCellTooltip = ({
     noConnectionApi,

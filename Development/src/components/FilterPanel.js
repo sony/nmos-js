@@ -10,7 +10,7 @@ import {
     TextField,
     Typography,
 } from '@mui/material';
-import withStyles from '@mui/styles/withStyles';
+import { styled } from '@mui/material/styles';
 import get from 'lodash/get';
 import isEmpty from 'lodash/isEmpty';
 
@@ -25,49 +25,22 @@ const COMMA_UNSUPPORTED_TITLE =
 const commaUnsupported = (usingRql, value) =>
     usingRql === false && typeof value === 'string' && value.includes(',');
 
-const CompactTextField = React.forwardRef(
-    ({ classes, InputLabelProps = {}, InputProps = {}, ...props }, ref) => (
-        <TextField
-            {...props}
-            ref={ref}
-            InputLabelProps={{
-                ...InputLabelProps,
-                classes: {
-                    ...InputLabelProps.classes,
-                    root: `${classes.label} ${
-                        get(InputLabelProps, 'classes.root') || ''
-                    }`,
-                },
-            }}
-            InputProps={{
-                ...InputProps,
-                classes: {
-                    ...InputProps.classes,
-                    input: `${classes.input} ${
-                        get(InputProps, 'classes.input') || ''
-                    }`,
-                },
-            }}
-        />
-    )
-);
-
 // a filter should not shout louder than the list or matrix it filters
 const FILTER_FONT_SIZE = 14;
 const FILTER_INPUT_PADDING_TOP = 20;
 const FILTER_INPUT_PADDING_BOTTOM = 4;
 const FILTER_INPUT_PADDING_X = 12;
 
-const FilterTextField = withStyles({
-    input: {
+const FilterTextField = styled(TextField)({
+    '& .MuiInputBase-input': {
         fontSize: FILTER_FONT_SIZE,
         paddingTop: FILTER_INPUT_PADDING_TOP,
         paddingBottom: FILTER_INPUT_PADDING_BOTTOM,
     },
-    label: {
+    '& .MuiInputLabel-root': {
         fontSize: FILTER_FONT_SIZE,
     },
-})(CompactTextField);
+});
 
 export const AllFilters = ({ label = 'All' }) => <Fragment />;
 
@@ -469,29 +442,29 @@ export const RateFilter = ({
     );
 };
 
-const StyledAutocomplete = withStyles({
-    input: {
+const StyledAutocomplete = styled(Autocomplete)({
+    '& .MuiAutocomplete-input': {
         width: '100% !important',
     },
-    inputRoot: {
-        // Autocomplete pads the input as well as the box around it, which
-        // makes the field wider and its value lower than a filter the user
-        // just types in; both rules have to be as specific as the ones they
-        // replace
-        '&[class*="MuiFilledInput-root"][class*="MuiFilledInput-marginDense"]':
-            {
-                paddingTop: FILTER_INPUT_PADDING_TOP,
-                paddingBottom: FILTER_INPUT_PADDING_BOTTOM,
-                paddingLeft: FILTER_INPUT_PADDING_X,
-                '& $input': {
-                    padding: 0,
-                },
+    // Autocomplete pads the input as well as the box around it, which makes
+    // the field wider and its value lower than a filter the user just types
+    // in; both rules have to be as specific as the ones they replace
+    '& .MuiAutocomplete-inputRoot[class*="MuiFilledInput-root"][class*="MuiFilledInput-marginDense"]':
+        {
+            paddingTop: FILTER_INPUT_PADDING_TOP,
+            paddingBottom: FILTER_INPUT_PADDING_BOTTOM,
+            paddingLeft: FILTER_INPUT_PADDING_X,
+            '& .MuiAutocomplete-input': {
+                padding: 0,
             },
-    },
-    option: {
-        fontSize: FILTER_FONT_SIZE,
-    },
-})(Autocomplete);
+        },
+});
+
+// the options are in a popper outside the Autocomplete, so they are styled
+// through the listbox
+const filterOptionListboxProps = {
+    sx: { '& .MuiAutocomplete-option': { fontSize: FILTER_FONT_SIZE } },
+};
 
 export const AutocompleteFilter = ({
     defaultValue,
@@ -538,6 +511,7 @@ export const AutocompleteFilter = ({
     return (
         <StyledAutocomplete
             size="small"
+            ListboxProps={filterOptionListboxProps}
             value={value}
             onInputChange={(event, value) => setValue(value)}
             renderInput={params => (

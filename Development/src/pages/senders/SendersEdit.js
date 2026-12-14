@@ -11,7 +11,7 @@ import {
     useResourceContext,
 } from 'react-admin';
 import get from 'lodash/get';
-import { useTheme } from '@mui/styles';
+import { useTheme } from '@mui/material/styles';
 import ConnectionEditActions from '../../components/ConnectionEditActions';
 import ConnectionEditToolbar from '../../components/ConnectionEditToolbar';
 import ResourceTitle from '../../components/ResourceTitle';

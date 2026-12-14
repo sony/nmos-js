@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+    Box,
     Button,
     Divider,
     FormHelperText,
@@ -10,30 +11,15 @@ import {
     Typography,
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
-import makeStyles from '@mui/styles/makeStyles';
 import { useController } from 'react-hook-form';
 import { commitParamText, shownParamText } from './paramValue';
 
-const useStyles = makeStyles({
-    boolLabel: {
-        display: 'block',
-        lineHeight: 1.2,
-    },
-    switchRow: {
-        display: 'flex',
-        alignItems: 'center',
-        minHeight: 48,
-    },
-    switchWords: {
-        marginLeft: 'auto',
-        whiteSpace: 'nowrap',
-        flexShrink: 0,
-    },
-    // The stock switch travels 20px. Halfway is the auto/null position.
-    centre: {
+// The stock switch travels 20px. Halfway is the auto/null position.
+const centredSwitchStyle = {
+    '& .MuiSwitch-switchBase': {
         transform: 'translateX(10px)',
     },
-});
+};
 
 // 13px is the small button, the same size as the auto and null words.
 const menuWordStyle = (selected, color) => ({
@@ -73,34 +59,38 @@ const BooleanParam = ({
     auto,
     value,
     onChange,
-    className,
+    sx,
     helperText,
 }) => {
-    const classes = useStyles();
     const centred = value === 'auto' || value === null;
     return (
-        <div className={className}>
+        <Box sx={sx}>
             <Typography
                 id={`${id}-label`}
                 variant="caption"
                 color="textSecondary"
-                className={classes.boolLabel}
+                sx={{ display: 'block', lineHeight: 1.2 }}
             >
                 {label}
             </Typography>
-            <div className={classes.switchRow}>
+            <Box sx={{ display: 'flex', alignItems: 'center', minHeight: 48 }}>
                 <Switch
                     id={id}
                     inputProps={{ 'aria-labelledby': `${id}-label` }}
                     color="primary"
                     checked={value === true}
                     onChange={event => onChange(event.target.checked)}
-                    classes={
-                        centred ? { switchBase: classes.centre } : undefined
-                    }
+                    sx={centred ? centredSwitchStyle : undefined}
                 />
                 {(auto || nullable) && (
-                    <span className={classes.switchWords}>
+                    <Box
+                        component="span"
+                        sx={{
+                            marginLeft: 'auto',
+                            whiteSpace: 'nowrap',
+                            flexShrink: 0,
+                        }}
+                    >
                         {auto && (
                             <WordButton
                                 selected={value === 'auto'}
@@ -117,11 +107,11 @@ const BooleanParam = ({
                                 null
                             </WordButton>
                         )}
-                    </span>
+                    </Box>
                 )}
-            </div>
+            </Box>
             <Helper helperText={helperText} />
-        </div>
+        </Box>
     );
 };
 
@@ -135,7 +125,7 @@ const TextParam = ({
     value,
     onChange,
     onBlur,
-    className,
+    sx,
     helperText,
 }) => {
     const [draft, setDraft] = useState(null);
@@ -162,7 +152,7 @@ const TextParam = ({
         <TextField
             id={id}
             select={kind === 'enum'}
-            className={className}
+            sx={sx}
             label={label}
             variant="filled"
             margin="dense"
@@ -265,7 +255,7 @@ const TransportParamInput = ({
     auto = false,
     choices = [],
     helperText,
-    className,
+    sx,
 }) => {
     const {
         field: { value: storedValue, onChange, onBlur },
@@ -282,7 +272,7 @@ const TransportParamInput = ({
         auto,
         value,
         onChange,
-        className,
+        sx,
         helperText,
     };
     if (kind === 'boolean') return <BooleanParam {...props} />;

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router';
 import { Button, TopToolbar } from 'react-admin';
-import { useTheme } from '@mui/styles';
+import { useTheme } from '@mui/material/styles';
 import ShowIcon from '@mui/icons-material/RemoveRedEye';
 
 export default function ConnectionEditActions({ showPath }) {

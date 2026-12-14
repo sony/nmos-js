@@ -8,36 +8,34 @@ import {
     useResourceContext,
 } from 'react-admin';
 import get from 'lodash/get';
-import makeStyles from '@mui/styles/makeStyles';
 import { alpha } from '@mui/material/styles';
 import DeleteIcon from '@mui/icons-material/Delete';
 
-const useStyles = makeStyles(theme => ({
-    contained: {
-        color: theme.palette.error.contrastText,
-        backgroundColor: theme.palette.error.main,
-        '&:hover': {
-            backgroundColor: theme.palette.error.dark,
-            // Reset on touch devices, it doesn't add specificity
-            '@media (hover: none)': {
-                backgroundColor: theme.palette.error.main,
-            },
+const containedStyle = theme => ({
+    color: theme.palette.error.contrastText,
+    backgroundColor: theme.palette.error.main,
+    '&:hover': {
+        backgroundColor: theme.palette.error.dark,
+        // Reset on touch devices, it doesn't add specificity
+        '@media (hover: none)': {
+            backgroundColor: theme.palette.error.main,
         },
     },
-    text: {
-        color: theme.palette.error.main,
-        '&:hover': {
-            backgroundColor: alpha(
-                theme.palette.error.main,
-                theme.palette.action.hoverOpacity
-            ),
-            // Reset on touch devices, it doesn't add specificity
-            '@media (hover: none)': {
-                backgroundColor: 'transparent',
-            },
+});
+
+const textStyle = theme => ({
+    color: theme.palette.error.main,
+    '&:hover': {
+        backgroundColor: alpha(
+            theme.palette.error.main,
+            theme.palette.action.hoverOpacity
+        ),
+        // Reset on touch devices, it doesn't add specificity
+        '@media (hover: none)': {
+            backgroundColor: 'transparent',
         },
     },
-}));
+});
 
 const DeleteButton = ({
     resource: resourceProp,
@@ -47,7 +45,6 @@ const DeleteButton = ({
     size,
 }) => {
     const resource = useResourceContext({ resource: resourceProp });
-    const classes = useStyles();
     const notify = useNotify();
     const refresh = useRefresh();
     const navigate = useNavigate();
@@ -83,9 +80,7 @@ const DeleteButton = ({
     );
     return (
         <Button
-            className={
-                variant === 'contained' ? classes.contained : classes.text
-            }
+            sx={variant === 'contained' ? containedStyle : textStyle}
             disabled={isPending}
             onClick={() => deleteOne()}
             label="Delete"

@@ -9,7 +9,7 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material';
-import withStyles from '@mui/styles/withStyles';
+import { styled } from '@mui/material/styles';
 import ClearIcon from '@mui/icons-material/Clear';
 import DoneIcon from '@mui/icons-material/Done';
 import {
@@ -93,26 +93,22 @@ const unsetCleanly = (object, path) => {
 };
 
 // the corner is opaque so the rows scrolling underneath do not show through
-const MappingCornerCell = withStyles(theme => ({
-    root: {
-        ...matrixCornerCellStyle(theme, 3),
-        ...matrixCornerStickyStyle,
-    },
-}))(TableHeadCell);
+const MappingCornerCell = styled(TableHeadCell)(({ theme }) => ({
+    ...matrixCornerCellStyle(theme, 3),
+    ...matrixCornerStickyStyle,
+}));
 
 const PARENT_HEADING_OFFSET = '--parent-heading-offset';
 // without an association heading beside it, the I/O heading is the first
 // cell of the row, and draws the table's left edge in its place
 const IO_HEADING_EDGE = '--io-heading-edge';
 
-const MappingParentHeadCell = withStyles(theme => ({
-    root: {
-        ...stickyHeadingStyle(theme, 0),
-        // the association headings are the first cell of each row group, so
-        // they draw the table's left edge
-        borderLeft: cellLine(theme),
-    },
-}))(MatrixHeadCell);
+const MappingParentHeadCell = styled(MatrixHeadCell)(({ theme }) => ({
+    ...stickyHeadingStyle(theme, 0),
+    // the association headings are the first cell of each row group, so
+    // they draw the table's left edge
+    borderLeft: cellLine(theme),
+}));
 
 // the name's border meets the filter glyph: past the collapse button and the
 // filter button, back by the padding around the glyph
@@ -123,127 +119,101 @@ const IO_CONTROLS_EXTENT =
 const nameMaxExtent = span =>
     span * HEADING_EXTENT - CELL_PADDING_BORDER - IO_CONTROLS_EXTENT;
 
-const MappingIOHeadCell = withStyles(theme => ({
-    root: {
-        ...stickyHeadingStyle(theme, `var(${PARENT_HEADING_OFFSET})`),
-        borderLeft: `solid var(${IO_HEADING_EDGE}) ${theme.palette.divider}`,
-        ...gridEdgeRowHeadStyle({
-            content: 'div',
-            inset: HEADING_PADDING,
-        }),
-        // the name is inset by its own padding, as in a column heading, and
-        // shares the heading with both buttons
-        '& > div > div': {
-            boxSizing: 'border-box',
-            maxWidth: nameMaxExtent(1),
-            overflow: 'hidden',
-            padding: `0 ${HEADING_PADDING}px`,
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-        },
-        '&[colspan="2"] > div > div': {
-            maxWidth: nameMaxExtent(2),
-        },
-        '& > div > button:first-of-type': {
-            marginLeft: -MATCH_ICON_PADDING,
-        },
+const MappingIOHeadCell = styled(MatrixRowHeadCell)(({ theme }) => ({
+    ...stickyHeadingStyle(theme, `var(${PARENT_HEADING_OFFSET})`),
+    borderLeft: `solid var(${IO_HEADING_EDGE}) ${theme.palette.divider}`,
+    ...gridEdgeRowHeadStyle({
+        content: 'div',
+        inset: HEADING_PADDING,
+    }),
+    // the name is inset by its own padding, as in a column heading, and
+    // shares the heading with both buttons
+    '& > div > div': {
+        boxSizing: 'border-box',
+        maxWidth: nameMaxExtent(1),
+        overflow: 'hidden',
+        padding: `0 ${HEADING_PADDING}px`,
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap',
     },
-}))(MatrixRowHeadCell);
+    '&[colspan="2"] > div > div': {
+        maxWidth: nameMaxExtent(2),
+    },
+    '& > div > button:first-of-type': {
+        marginLeft: -MATCH_ICON_PADDING,
+    },
+}));
 
-const MappingChannelHeadCell = withStyles(theme => ({
-    root: {
-        ...stickyHeadingStyle(
-            theme,
-            `calc(var(${PARENT_HEADING_OFFSET}) + ${HEADING_EXTENT}px)`
-        ),
-        paddingLeft: HEADING_PADDING,
-        paddingRight: HEADING_PADDING,
-    },
-}))(MatrixRowHeadCell);
+const MappingChannelHeadCell = styled(MatrixRowHeadCell)(({ theme }) => ({
+    ...stickyHeadingStyle(
+        theme,
+        `calc(var(${PARENT_HEADING_OFFSET}) + ${HEADING_EXTENT}px)`
+    ),
+    paddingLeft: HEADING_PADDING,
+    paddingRight: HEADING_PADDING,
+}));
 
-const MappingRowHeadCell = withStyles(theme => ({
-    root: {
-        ...stickyHeadingStyle(theme, 0),
-        // a row heading spanning the heading sections likewise begins its
-        // row, so it draws the left edge too
-        borderLeft: cellLine(theme),
-        ...gridEdgeRowHeadStyle({
-            button: MATCH_BUTTON_SIZE,
-            content: 'div',
-            inset: HEADING_PADDING,
-        }),
-        '& > div > div': {
-            padding: `0 ${HEADING_PADDING}px`,
-        },
-        '& > div > button:first-of-type': {
-            marginLeft: -MATCH_ICON_PADDING,
-        },
+const MappingRowHeadCell = styled(MatrixRowHeadCell)(({ theme }) => ({
+    ...stickyHeadingStyle(theme, 0),
+    // a row heading spanning the heading sections likewise begins its
+    // row, so it draws the left edge too
+    borderLeft: cellLine(theme),
+    ...gridEdgeRowHeadStyle({
+        button: MATCH_BUTTON_SIZE,
+        content: 'div',
+        inset: HEADING_PADDING,
+    }),
+    '& > div > div': {
+        padding: `0 ${HEADING_PADDING}px`,
     },
-}))(MatrixRowHeadCell);
+    '& > div > button:first-of-type': {
+        marginLeft: -MATCH_ICON_PADDING,
+    },
+}));
 
 // the names read top-to-bottom, whatever they are, so the name block is
 // capped short of the cell's own border and padding
-const MappingColumnHeadCell = withStyles({
-    root: {
-        '& > div': {
-            boxSizing: 'border-box',
-            display: 'block',
-            margin: '0 auto',
-            maxHeight: HEADING_EXTENT - CELL_PADDING_BORDER,
-            padding: `${HEADING_PADDING}px 0`,
-            width: 'fit-content',
-            writingMode: 'vertical-rl',
-        },
+const MappingColumnHeadCell = styled(MatrixColumnHeadCell)({
+    '& > div': {
+        boxSizing: 'border-box',
+        display: 'block',
+        margin: '0 auto',
+        maxHeight: HEADING_EXTENT - CELL_PADDING_BORDER,
+        padding: `${HEADING_PADDING}px 0`,
+        width: 'fit-content',
+        writingMode: 'vertical-rl',
     },
-})(MatrixColumnHeadCell);
+});
 
 // a chip is centered and inset by its own margin, as in the row headings
-const MappingParentColumnHeadCell = withStyles({
-    root: {
-        position: 'relative',
-        verticalAlign: 'middle',
-        '& > div': {
-            padding: 0,
-        },
+const MappingParentColumnHeadCell = styled(MappingColumnHeadCell)({
+    position: 'relative',
+    verticalAlign: 'middle',
+    '& > div': {
+        padding: 0,
     },
-})(MappingColumnHeadCell);
+});
 
-const MappingIOColumnHeadCell = withStyles({
-    root: {
-        ...gridEdgeColumnHeadStyle({
-            content: 'div',
-            inset: HEADING_PADDING,
-        }),
-        '& > div': {
-            maxHeight: nameMaxExtent(1),
-        },
-        '&[rowspan="2"] > div': {
-            maxHeight: nameMaxExtent(2),
-        },
+const MappingIOColumnHeadCell = styled(MappingColumnHeadCell)({
+    ...gridEdgeColumnHeadStyle({
+        content: 'div',
+        inset: HEADING_PADDING,
+    }),
+    '& > div': {
+        maxHeight: nameMaxExtent(1),
     },
-})(MappingColumnHeadCell);
-
-const CustomNameFieldWithInputProps = ({
-    classes: { input: inputClass, ...inheritedClasses },
-    ...props
-}) => {
-    return (
-        <CustomNameField
-            {...props}
-            InputProps={{
-                className: inputClass,
-            }}
-            classes={inheritedClasses}
-        />
-    );
-};
+    '&[rowspan="2"] > div': {
+        maxHeight: nameMaxExtent(2),
+    },
+});
 
 // the input text was black in 'light' theme before adding this
-const TooltipCustomNameField = withStyles({
-    input: {
-        color: 'currentColor',
-    },
-})(CustomNameFieldWithInputProps);
+const TooltipCustomNameField = props => (
+    <CustomNameField
+        {...props}
+        InputProps={{ sx: { color: 'currentColor' } }}
+    />
+);
 
 const TooltipChipField = props => (
     <div
@@ -256,22 +226,18 @@ const TooltipChipField = props => (
     </div>
 );
 
-const TooltipDivider = withStyles({
-    root: {
-        marginTop: 4,
-        marginBottom: 4,
-        backgroundColor: 'rgba(255, 255, 255, 0.12)',
-    },
-})(Divider);
+const TooltipDivider = styled(Divider)({
+    marginTop: 4,
+    marginBottom: 4,
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+});
 
-const ConstraintWarning = withStyles(theme => ({
-    root: {
-        color:
-            theme.palette.mode === 'light'
-                ? theme.palette.warning.dark
-                : theme.palette.warning.light,
-    },
-}))(Typography);
+const ConstraintWarning = styled(Typography)(({ theme }) => ({
+    color:
+        theme.palette.mode === 'light'
+            ? theme.palette.warning.dark
+            : theme.palette.warning.light,
+}));
 
 // `centre` is the label's anchor in the mounted cell: the span's centre, or a
 // calc() that keeps the label on the viewport edge once that centre has

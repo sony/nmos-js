@@ -15,8 +15,7 @@ import {
     Tabs,
     TextField,
 } from '@mui/material';
-import withStyles from '@mui/styles/withStyles';
-import { useTheme } from '@mui/styles';
+import { styled, useTheme } from '@mui/material/styles';
 import emphasizedPaper from '../theme/emphasizedPaper';
 import { Title } from 'react-admin';
 import {
@@ -43,31 +42,23 @@ import {
     useSettingsContext,
 } from '../settings';
 
-const StyledListItem = withStyles(theme => ({
-    root: {
-        justifyContent: 'center',
-    },
-}))(ListItem);
+const StyledListItem = styled(ListItem)({
+    justifyContent: 'center',
+});
 
-const StyledTextField = withStyles(theme => ({
-    root: {
-        width: 450,
-    },
-}))(TextField);
+const StyledTextField = styled(TextField)({
+    width: 450,
+});
 
-const StyledFormControl = withStyles(theme => ({
-    root: {
-        width: 450,
-        textAlign: 'left',
-    },
-}))(FormControl);
+const StyledFormControl = styled(FormControl)({
+    width: 450,
+    textAlign: 'left',
+});
 
-const StyledDivider = withStyles(theme => ({
-    root: {
-        width: 450,
-        margin: theme.spacing(1, 'auto'),
-    },
-}))(Divider);
+const StyledDivider = styled(Divider)(({ theme }) => ({
+    width: 450,
+    margin: theme.spacing(1, 'auto'),
+}));
 
 const bridgeModes = [
     {

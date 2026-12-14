@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { AppBar, FilledInput, Paper } from '@mui/material';
-import { useTheme } from '@mui/styles';
+import { useTheme } from '@mui/material/styles';
 import CONFIG from '../config.json';
 import { AppThemeProvider, ThemeContext } from './ThemeContext';
 

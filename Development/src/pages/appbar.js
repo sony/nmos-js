@@ -3,6 +3,7 @@ import { useLocation } from 'react-router';
 import { useIsFetching } from '@tanstack/react-query';
 import { AppBar, UserMenu, useGetIdentity, useRefresh } from 'react-admin';
 import {
+    Box,
     Button,
     ClickAwayListener,
     Grow,
@@ -14,41 +15,27 @@ import {
     Popper,
     Typography,
 } from '@mui/material';
-import withStyles from '@mui/styles/withStyles';
-import makeStyles from '@mui/styles/makeStyles';
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import Brightness7Icon from '@mui/icons-material/Brightness7';
 import Brightness4Icon from '@mui/icons-material/Brightness4';
 import { useEditingContext } from '../components/EditingContext';
 import ThemeContext from '../theme/ThemeContext';
-import { useTheme } from '@mui/styles';
+import { styled, useTheme } from '@mui/material/styles';
 import { disabledSetting, hiddenSetting, useJSONSetting } from '../settings';
 
 import LoginButton from '../LoginButton';
 
-const useStyles = makeStyles({
-    title: {
-        flex: 1,
-        textOverflow: 'ellipsis',
-        whiteSpace: 'nowrap',
-        overflow: 'hidden',
-    },
-    spacer: {
-        flex: 1,
-    },
-});
-
-const ThemedLinearProgress = withStyles(theme => ({
-    bar: {
-        transition: 'none',
-    },
-    colorPrimary: {
+const ThemedLinearProgress = styled(LinearProgress)(({ theme }) => ({
+    '&.MuiLinearProgress-colorPrimary': {
         backgroundColor: theme.palette.secondary.dark,
     },
-    barColorPrimary: {
+    '& .MuiLinearProgress-bar': {
+        transition: 'none',
+    },
+    '& .MuiLinearProgress-barColorPrimary': {
         backgroundColor: theme.palette.secondary.light,
     },
-}))(LinearProgress);
+}));
 
 const intervals = [
     ['Off', null],
@@ -226,7 +213,6 @@ const CustomUserMenu = props => {
 };
 
 const CustomAppBar = ({ userMenu = true, logout, ...props }) => {
-    const classes = useStyles();
     const theme = useTheme();
     let toggleThemeIcon;
     if (theme.palette.mode === 'dark') {
@@ -251,10 +237,15 @@ const CustomAppBar = ({ userMenu = true, logout, ...props }) => {
             <Typography
                 variant="h6"
                 color="inherit"
-                className={classes.title}
+                sx={{
+                    flex: 1,
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                }}
                 id="react-admin-title"
             />
-            <span className={classes.spacer} />
+            <Box component="span" sx={{ flex: 1 }} />
             {!hiddenSetting('theme') && (
                 <ThemeContext.Consumer>
                     {({ toggleTheme }) => (

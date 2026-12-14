@@ -1,7 +1,7 @@
 import { forwardRef } from 'react';
 import { Typography } from '@mui/material';
 
-import withStyles from '@mui/styles/withStyles';
+import { styled } from '@mui/material/styles';
 
 export const InlineTypography = forwardRef(({ style, ...props }, ref) => (
     <Typography style={{ display: 'inline', ...style }} {...props} ref={ref} />
@@ -13,8 +13,8 @@ export const hintStyle = theme => ({
     textDecorationColor: theme.palette.text.disabled,
 });
 
-const HintTypography = withStyles(theme => ({
-    root: hintStyle(theme),
-}))(InlineTypography);
+const HintTypography = styled(InlineTypography)(({ theme }) =>
+    hintStyle(theme)
+);
 
 export default HintTypography;

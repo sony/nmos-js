@@ -5,7 +5,7 @@ import {
     TopToolbar,
     useResourceDefinition,
 } from 'react-admin';
-import { useTheme } from '@mui/styles';
+import { useTheme } from '@mui/material/styles';
 import JsonIcon from '../icons/JsonIcon';
 
 const ListActions = ({ url }) => {

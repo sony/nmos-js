@@ -12,7 +12,7 @@ import get from 'lodash/get';
 import EditIcon from '@mui/icons-material/Edit';
 import { RuleIcon } from '../icons';
 import JsonIcon from '../icons/JsonIcon';
-import { useTheme } from '@mui/styles';
+import { useTheme } from '@mui/material/styles';
 import { buildSdpokerLaunchUrl, concatUrl } from '../settings';
 import { resourceUrl } from '../dataProvider';
 

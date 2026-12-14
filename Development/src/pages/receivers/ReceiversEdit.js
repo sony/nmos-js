@@ -12,7 +12,7 @@ import {
 } from 'react-admin';
 import get from 'lodash/get';
 import { useFormContext, useWatch } from 'react-hook-form';
-import { useTheme } from '@mui/styles';
+import { useTheme } from '@mui/material/styles';
 import ConnectionEditActions from '../../components/ConnectionEditActions';
 import ConnectionEditToolbar from '../../components/ConnectionEditToolbar';
 import {

@@ -1,6 +1,5 @@
 import React, { forwardRef, useImperativeHandle, useState } from 'react';
 import { Tooltip } from '@mui/material';
-import withStyles from '@mui/styles/withStyles';
 import { alpha, decomposeColor } from '@mui/material/styles';
 
 const alphaOf = color => {
@@ -28,18 +27,31 @@ const BUTTON_PADDING = 3;
 // small on a grid this busy needs the stronger of the two in either theme
 const HOVER_OPACITY = 0.08;
 
-// a control reads one step weaker for each thing that makes it less of an
+const MATRIX_BUTTON_CLASSES = {
+    root: 'matrix-button',
+    checked: 'matrix-button-checked',
+    unchecked: 'matrix-button-unchecked',
+    constraintWarning: 'matrix-button-constraint-warning',
+    constraintWarningUnchecked: 'matrix-button-constraint-warning-unchecked',
+    showOnHover: 'matrix-button-show-on-hover',
+};
+
+// a matrix can have tens of thousands of these, so rather than each button
+// generating its styles, the matrix's container includes these once. Each
+// rule must stay after the ones it overrides.
+//
+// A control reads one step weaker for each thing that makes it less of an
 // action to take: unchecked rather than checked, and disabled in Show. The
 // steps are Material-UI's own action.active, action.disabled and divider.
 // Constraint warnings use those same alphas on the warning colour, so each
 // theme de-emphasizes as it does elsewhere.
-const styles = theme => {
+export const matrixButtonStyle = theme => {
     const { action, divider, text, mode, warning } = theme.palette;
     const warningInk = mode === 'light' ? warning.dark : warning.light;
     const warningAt = token =>
         alpha(warningInk, alphaOf(token) / alphaOf(action.active));
     return {
-        root: {
+        [`& .${MATRIX_BUTTON_CLASSES.root}`]: {
             alignItems: 'center',
             appearance: 'none',
             background: 'transparent',
@@ -78,13 +90,13 @@ const styles = theme => {
                 pointerEvents: 'none',
             },
         },
-        checked: {
+        [`& .${MATRIX_BUTTON_CLASSES.checked}`]: {
             '&::before': {
                 maskImage: CHECKED_GLYPH,
                 WebkitMaskImage: CHECKED_GLYPH,
             },
         },
-        unchecked: {
+        [`& .${MATRIX_BUTTON_CLASSES.unchecked}`]: {
             color: action.disabled,
             '&::before': {
                 maskImage: UNCHECKED_GLYPH,
@@ -94,13 +106,13 @@ const styles = theme => {
                 color: divider,
             },
         },
-        constraintWarning: {
+        [`& .${MATRIX_BUTTON_CLASSES.constraintWarning}`]: {
             color: warningAt(action.active),
             '&:disabled': {
                 color: warningAt(action.disabled),
             },
         },
-        constraintWarningUnchecked: {
+        [`& .${MATRIX_BUTTON_CLASSES.constraintWarningUnchecked}`]: {
             color: warningAt(action.disabled),
             '&:disabled': {
                 color: warningAt(divider),
@@ -109,7 +121,7 @@ const styles = theme => {
         // a pair the records rule out is a ring to look past on every row.
         // Draw it once the pointer is on its cell, or the keyboard is on the
         // control, so it can still be tried
-        showOnHover: {
+        [`& .${MATRIX_BUTTON_CLASSES.showOnHover}`]: {
             opacity: 0,
             // leave slower than enter so a sweep leaves a short trail of rings
             transition: [
@@ -127,17 +139,19 @@ const styles = theme => {
 };
 
 const MatrixButton = forwardRef(
-    ({ checked, classes, constraintWarning, showOnHover, ...props }, ref) => {
+    ({ checked, constraintWarning, showOnHover, ...props }, ref) => {
         const warningClass = checked
-            ? classes.constraintWarning
-            : classes.constraintWarningUnchecked;
+            ? MATRIX_BUTTON_CLASSES.constraintWarning
+            : MATRIX_BUTTON_CLASSES.constraintWarningUnchecked;
         return (
             <button
                 className={[
-                    classes.root,
-                    checked ? classes.checked : classes.unchecked,
+                    MATRIX_BUTTON_CLASSES.root,
+                    checked
+                        ? MATRIX_BUTTON_CLASSES.checked
+                        : MATRIX_BUTTON_CLASSES.unchecked,
                     constraintWarning && warningClass,
-                    showOnHover && classes.showOnHover,
+                    showOnHover && MATRIX_BUTTON_CLASSES.showOnHover,
                 ]
                     .filter(Boolean)
                     .join(' ')}
@@ -150,10 +164,9 @@ const MatrixButton = forwardRef(
     }
 );
 
-// forwardRef leaves the generated class names anonymous otherwise
 MatrixButton.displayName = 'MatrixButton';
 
-export default withStyles(styles)(MatrixButton);
+export default MatrixButton;
 
 // a Tooltip around each of tens of thousands of cells is as costly as the
 // button was, and hover state on a cell re-renders the matrix around it, so

@@ -1144,10 +1144,12 @@ const convertHTTPResponseToDataProvider = async (
                 return await Promise.all(
                     params.ids.map(id =>
                         fetchUtils
-                            .fetchJson(
-                                resourceUrl(resource, `?id=${id}`),
-                                fetchOptions
-                            )
+                            .fetchJson(resourceUrl(resource, `?id=${id}`), {
+                                headers: new Headers({
+                                    Accept: 'application/json',
+                                    ...fetchOptions.headers,
+                                }),
+                            })
                             .then(({ json }) => json[0])
                     )
                 ).then(response => {

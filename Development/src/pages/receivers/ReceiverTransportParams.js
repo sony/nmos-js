@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, Grid } from '@mui/material';
+import { Card, GridLegacy as Grid } from '@mui/material';
 import { ArrayInput, SimpleShowLayout, useRecordContext } from 'react-admin';
 import { get, has } from 'lodash';
 import CardFormIterator from '../../components/CardFormIterator';

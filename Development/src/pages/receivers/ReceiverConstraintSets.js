@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, CardContent, Grid } from '@mui/material';
+import { Card, CardContent, GridLegacy as Grid } from '@mui/material';
 import { SelectField, SimpleShowLayout, TextField } from 'react-admin';
 import has from 'lodash/has';
 import ConstraintField from '../../components/ConstraintField';

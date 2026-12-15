@@ -1,6 +1,6 @@
 import React, { Children, cloneElement, isValidElement } from 'react';
 import PropTypes from 'prop-types';
-import { Card, CardContent, Grid } from '@mui/material';
+import { Card, CardContent, GridLegacy as Grid } from '@mui/material';
 import { useArrayInput, useSourceContext } from 'react-admin';
 
 // the cards do not grow, so they take their width from the inputs

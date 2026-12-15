@@ -8,10 +8,10 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@mui/icons-material": "^5.18.0",
-    "@mui/material": "^5.18.0",
-    "@mui/system": "^5.18.0",
-    "@mui/utils": "^5.17.1",
+    "@mui/icons-material": "^7.3.11",
+    "@mui/material": "^7.3.11",
+    "@mui/system": "^7.3.11",
+    "@mui/utils": "^7.3.11",
     "@tanstack/react-query": "^5.83.0",
     "clipboard-copy": "^4.0.1",
     "crypto-js": "^4.0.0",
@@ -60,9 +60,11 @@
     "vitest": "^5.1.2"
   },
   "resolutions": {
-    "@mui/icons-material": "^5.18.0",
-    "@mui/material": "^5.18.0",
-    "@mui/system": "^5.18.0",
+    "@mui/icons-material": "^7.3.11",
+    "@mui/material": "^7.3.11",
+    "@mui/system": "^7.3.11",
+    "@mui/utils": "^7.3.11",
+    "react-is": "^18.3.1",
     "react-router": "^7.18.7",
     "react-router-dom": "^7.18.7"
   }

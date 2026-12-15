@@ -1,6 +1,6 @@
 import React, { Children, cloneElement, isValidElement } from 'react';
 import PropTypes from 'prop-types';
-import { Card, CardContent, GridLegacy as Grid } from '@mui/material';
+import { Card, CardContent, Grid } from '@mui/material';
 import { useArrayInput, useSourceContext } from 'react-admin';
 
 // the cards do not grow, so they take their width from the inputs
@@ -18,7 +18,7 @@ export const CardFormIterator = ({ children }) => {
     return (
         <Grid container spacing={2}>
             {fields.map((field, index) => (
-                <Grid item sm key={index} style={{ flexGrow: 0 }}>
+                <Grid key={index} style={{ width: 'min-content' }}>
                     <Card elevation={3}>
                         <CardContent>
                             {Children.map(children, input =>

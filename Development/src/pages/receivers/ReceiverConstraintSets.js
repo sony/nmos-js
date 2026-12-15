@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, CardContent, GridLegacy as Grid } from '@mui/material';
+import { Card, CardContent, Grid } from '@mui/material';
 import { SelectField, SimpleShowLayout, TextField } from 'react-admin';
 import has from 'lodash/has';
 import ConstraintField from '../../components/ConstraintField';
@@ -11,7 +11,7 @@ const ReceiverConstraintSets = ({ data }) => {
     return (
         <Grid container spacing={2}>
             {Object.keys(data).map(i => (
-                <Grid item key={i}>
+                <Grid key={i}>
                     <ReceiverConstraintSet data={data[i]} />
                 </Grid>
             ))}

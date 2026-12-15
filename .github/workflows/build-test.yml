@@ -60,7 +60,13 @@ jobs:
       run: yarn test --watchAll=false
 
   build_and_test:
-    runs-on: ubuntu-22.04
+    name: '${{ matrix.os }}: build and test (enable_authorization: ${{ matrix.enable_authorization }})'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04]
+        enable_authorization: [false, true]
     steps:
     - uses: actions/checkout@v7
 
@@ -71,6 +77,12 @@ jobs:
     - name: set environment variables
       shell: bash
       run: |
+        if [[ "${{ matrix.enable_authorization }}" == "true" ]]; then
+          authorization_mode=auth
+        else
+          authorization_mode=noauth
+        fi
+        echo "BUILD_NAME=${{ matrix.os }}_$authorization_mode" >> $GITHUB_ENV
         GITHUB_COMMIT=`echo "${{ github.sha }}" | cut -c1-7`
         echo "GITHUB_COMMIT=$GITHUB_COMMIT" >> $GITHUB_ENV
         
@@ -79,6 +91,8 @@ jobs:
         yarn install
 
     - name: unit test nmos-js
+      # independent of authorization, so only run once
+      if: matrix.enable_authorization == false
       run: |
         yarn run lint-check
         yarn run build
@@ -143,11 +157,19 @@ jobs:
         cd nmos-testing
         pip install -r requirements.txt
         pip install -r utilities/run-test-suites/gsheetsImport/requirements.txt
+
+        if [[ "${{ matrix.enable_authorization }}" == "true" ]]; then
+          # Configure the Testing Tool so the Controller is tested with TLS and authorization
+          printf "from . import Config as CONFIG\nCONFIG.ENABLE_HTTPS = True\nCONFIG.ENABLE_AUTH = True\n" > nmostesting/UserConfig.py
+          # In HTTPS mode the mocks are reached by the multicast DNS-SD host name
+          echo "127.0.0.1 nmos-mocks.local" | sudo tee -a /etc/hosts > /dev/null
+          echo "ACCEPT_INSECURE_CERTS = True" >> ${root_dir}/TestingFacade/Config.py
+        fi
         
         mkdir results
         mkdir badges
         testing_dir=`pwd`
-        ${root_dir}/Sandbox/run_controller_tests.sh ${root_dir}/Development/ ${root_dir}/TestingFacade/ ${testing_dir} results badges $GITHUB_STEP_SUMMARY "127.0.0.1" "${{ env.GITHUB_COMMIT }}-"
+        ${root_dir}/Sandbox/run_controller_tests.sh ${root_dir}/Development/ ${root_dir}/TestingFacade/ ${testing_dir} results badges $GITHUB_STEP_SUMMARY "127.0.0.1" "${{ env.GITHUB_COMMIT }}-${{ env.BUILD_NAME }}-"
 
     - name: upload to google sheets
       if: github.ref == 'refs/heads/master' && github.event_name == 'push'
@@ -159,12 +181,12 @@ jobs:
 
     - uses: actions/upload-artifact@v7
       with:
-        name: badges
+        name: ${{ env.BUILD_NAME }}_badges
         path: ${{ runner.workspace }}/nmos-js/nmos-testing/badges
 
     - uses: actions/upload-artifact@v7
       with:
-        name: results
+        name: ${{ env.BUILD_NAME }}_results
         path: ${{ runner.workspace }}/nmos-js/nmos-testing/results
 
   make_badges:

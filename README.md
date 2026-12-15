@@ -46,13 +46,14 @@ It has been successfully tested in many AMWA Networked Media Incubator workshops
 
 ### Build Status
 
-The following configurations, defined by the [build-test](.github/workflows/build-test.yml) jobs, are built and unit tested automatically via continuous integration.
+The following configurations, defined by the [build-test](.github/workflows/build-test.yml) jobs, are tested automatically via continuous integration.
 
 | Platform | Version                   | Browser                            | Test Options                                                       |
 |----------|---------------------------|------------------------------------|--------------------------------------------------------------------|
 | Linux    | Ubuntu 22.04              | Chrome                             |                                                                    |
+| Linux    | Ubuntu 22.04              | Chrome                             | Secure Communications<br/>Authorization                            |
 
-The [AMWA NMOS API Testing Tool](https://github.com/AMWA-TV/nmos-testing) controller tests are automatically run against the nmos-js user interface using a fully automated [TestingFacade](TestingFacade/README.md).
+The [AMWA NMOS API Testing Tool](https://github.com/AMWA-TV/nmos-testing) controller tests are automatically run against the nmos-js user interface using a fully automated [TestingFacade](TestingFacade/README.md), both without authorization and with IS-10 authorization over HTTPS.
 
 **Test Suite/Status:**
 [![IS-04-04][IS-04-04-badge]][IS-04-04-sheet]
@@ -73,6 +74,7 @@ The implementation is designed to be extended. Development is ongoing, following
 
 Recent activity on the project (newest first):
 
+- Automated controller testing with IS-10 Authorization over HTTPS, alongside testing without authorization.
 - Validate a Receiver's SDP file with SDPoker from its Active and Staged tabs.
 - Validate a Sender's SDP file with [SDPoker](https://github.com/AMWA-TV/sdpoker) from its Transport File tab.
 - IS-08 Channel Mapping: edit the Active Map and post immediate or scheduled activations.

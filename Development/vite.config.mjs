@@ -51,15 +51,6 @@ export default defineConfig({
         strictPort: true,
     },
     resolve: {
-        alias: [
-            // react-admin's ES modules, and nmos-js's own code, default-import
-            // MUI v5 icons, whose CommonJS builds would give them the module
-            // object, not the icon; MUI 7's icons don't need this alias
-            {
-                find: /^@mui\/icons-material\/(?!esm\/)(.*)$/,
-                replacement: '@mui/icons-material/esm/$1',
-            },
-        ],
         // Node loads react-router's module-sync build for the dependencies
         // Vitest leaves to it, such as react-router-dom, so the tests resolve
         // the same build, or they would get a second copy of react-router
@@ -76,8 +67,9 @@ export default defineConfig({
         setupFiles: './src/setupTests.js',
         server: {
             deps: {
-                // react-admin imports MUI v5 directories, such as
-                // @mui/material/styles, which Node's ES module loader rejects
+                // the tests spy on react-admin's fetchUtils, which Node's ES
+                // module loader would make read-only; the ra- packages are
+                // inlined together, so that they share one copy of ra-core
                 inline: [/[\\/]node_modules[\\/](react-admin|ra-[\w-]+)[\\/]/],
             },
         },

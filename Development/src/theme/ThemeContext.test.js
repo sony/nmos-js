@@ -86,10 +86,25 @@ describe.each([
         mode => {
             renderInTheme(mode, <AppBar color="secondary">Title</AppBar>);
 
-            expect(screen.getByText('Title')).toHaveStyle({
-                backgroundColor: palette.secondary.main,
-                color: palette.secondary.contrastText,
+            const appBar = screen.getByText('Title');
+            expect(appBar).toHaveStyle({
+                '--AppBar-background': palette.secondary.main,
+                '--AppBar-color': palette.secondary.contrastText,
             });
+            // jsdom drops declarations that use var(), so the rule that
+            // paints with these is read from Emotion's style text; the dark
+            // theme paints the app bar as paper by leaving it out
+            const appBarClass = [...appBar.classList].find(name =>
+                name.startsWith('css-')
+            );
+            const styleText = [...document.querySelectorAll('style')]
+                .map(style => style.textContent)
+                .join('');
+            expect(styleText).toMatch(
+                new RegExp(
+                    `\\.${appBarClass}\\{[^}]*background-color:var\\(--AppBar-background\\)`
+                )
+            );
         }
     );
 

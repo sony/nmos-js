@@ -284,9 +284,7 @@ describe('ReceiversEdit', () => {
     it('stages a change and returns to the staged tab', async () => {
         const { dataProvider, getLocation } = await renderEdit();
 
-        fireEvent.click(
-            screen.getByRole('checkbox', { name: 'Master Enable' })
-        );
+        fireEvent.click(screen.getByRole('switch', { name: 'Master Enable' }));
         const toolbar = screen.getByRole('toolbar');
         fireEvent.click(within(toolbar).getByRole('button', { name: 'Stage' }));
 

@@ -192,7 +192,7 @@ describe('SendersEdit', () => {
     it('stages a change and returns to the staged tab', async () => {
         const { dataProvider, getLocation } =
             renderSenders('/senders/sender-a');
-        const masterEnable = await screen.findByRole('checkbox', {
+        const masterEnable = await screen.findByRole('switch', {
             name: 'Master Enable',
         });
 

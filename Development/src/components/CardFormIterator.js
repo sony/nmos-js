@@ -18,7 +18,7 @@ export const CardFormIterator = ({ children }) => {
     return (
         <Grid container spacing={2}>
             {fields.map((field, index) => (
-                <Grid item sm key={index} style={{ flexGrow: 0 }}>
+                <Grid key={index} style={{ width: 'min-content' }}>
                     <Card elevation={3}>
                         <CardContent>
                             {Children.map(children, input =>

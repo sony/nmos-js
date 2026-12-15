@@ -604,6 +604,7 @@ describe('response shapes', () => {
 
         const url = `${queryApi}/nodes?query.rql=or(eq(id,node-a),eq(id,node-b))&paging.limit=1000`;
         expect(fetchJson.mock.calls[0][0]).toBe(url);
+        expect(fetchJson).toHaveBeenCalledTimes(1);
         expect(result).toEqual({ url, data: nodes });
     });
 
@@ -681,5 +682,99 @@ describe('response shapes', () => {
         await expect(
             dataProvider('GET_LIST', 'nodes', { filter: {} })
         ).rejects.toThrow('Bad Request - 400 - bad query');
+    });
+});
+
+describe('GET_MANY basic query requests', () => {
+    const queryApi = 'http://registry.local/x-nmos/query/v1.3';
+    const nodes = [
+        { id: 'node-a', label: 'Node A' },
+        { id: 'node-b', label: 'Node B' },
+    ];
+    const reply = (json, status = 200) =>
+        new Response(JSON.stringify(json), {
+            status,
+            headers: { 'Content-Type': 'application/json' },
+        });
+
+    beforeEach(() => {
+        window.localStorage.clear();
+        window.localStorage.setItem('Query API', queryApi);
+        window.localStorage.setItem('RQL', 'false');
+        global.fetch = vi.fn();
+    });
+
+    afterEach(() => {
+        delete global.fetch;
+    });
+
+    it.each([404, 500])(
+        'rejects a follow-up HTTP %s response',
+        async status => {
+            global.fetch.mockImplementation(async url =>
+                new URL(url).searchParams.get('id') === 'node-b'
+                    ? reply(
+                          {
+                              code: status,
+                              error: 'Lookup failed',
+                              debug: 'node-b',
+                          },
+                          status
+                      )
+                    : reply([nodes[0]])
+            );
+
+            await expect(
+                dataProvider('GET_MANY', 'nodes', { ids: ['node-a', 'node-b'] })
+            ).rejects.toThrow(`Lookup failed - ${status} - node-b`);
+        }
+    );
+
+    it('preserves bearer authorization on every follow-up lookup', async () => {
+        window.localStorage.setItem('Auth Enabled', 'true');
+        window.localStorage.setItem(
+            'token',
+            JSON.stringify({ access_token: 'test-token' })
+        );
+        global.fetch.mockImplementation(async (url, options) => {
+            expect(options.headers).toBeInstanceOf(Headers);
+            expect(options.headers.get('Authorization')).toBe(
+                'Bearer test-token'
+            );
+            expect(options.headers.get('Accept')).toBe('application/json');
+            const id = new URL(url).searchParams.get('id');
+            return reply(nodes.filter(node => node.id === id));
+        });
+
+        const result = await dataProvider('GET_MANY', 'nodes', {
+            ids: ['node-a', 'node-b'],
+        });
+
+        expect(result.data).toEqual(nodes);
+        expect(global.fetch).toHaveBeenCalledTimes(3);
+    });
+
+    it('rejects when a follow-up request fails to connect', async () => {
+        global.fetch
+            .mockResolvedValueOnce(reply([nodes[0]]))
+            .mockRejectedValueOnce(new TypeError('Failed to fetch'));
+
+        await expect(
+            dataProvider('GET_MANY', 'nodes', { ids: ['node-a'] })
+        ).rejects.toThrow('Failed to fetch');
+    });
+
+    it('keeps rejecting an error from the initial request', async () => {
+        global.fetch.mockResolvedValue(
+            reply(
+                { code: 403, error: 'Forbidden', debug: 'initial query' },
+                403
+            )
+        );
+
+        await expect(
+            dataProvider('GET_MANY', 'nodes', { ids: ['node-a', 'node-b'] })
+        ).rejects.toThrow('Forbidden - 403 - initial query');
+        expect(global.fetch).toHaveBeenCalledTimes(1);
     });
 });

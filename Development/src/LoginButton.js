@@ -1,11 +1,10 @@
 // in src/LoginButton.js
 import * as React from 'react';
-import { forwardRef } from 'react';
 import { useLogin, useNotify } from 'react-admin';
 import Button from '@mui/material/Button';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 
-const LoginButton = forwardRef((props, ref) => {
+const LoginButton = props => {
     const login = useLogin();
     const notify = useNotify();
 
@@ -31,6 +30,6 @@ const LoginButton = forwardRef((props, ref) => {
             <AccountCircleIcon /> Login
         </Button>
     );
-});
+};
 
 export default LoginButton;

@@ -1,5 +1,4 @@
 import React, {
-    forwardRef,
     useEffect,
     useImperativeHandle,
     useMemo,
@@ -224,7 +223,7 @@ const useConnectionFlows = senders => {
 
 // createPath rather than ReferenceField, which would make a new
 // unnecessary network request for a record the matrix already has
-const ResourceLink = forwardRef(({ resource, id, children, ...props }, ref) => {
+const ResourceLink = ({ resource, id, children, ref, ...props }) => {
     const createPath = useCreatePath();
     return (
         <Link
@@ -235,7 +234,7 @@ const ResourceLink = forwardRef(({ resource, id, children, ...props }, ref) => {
             {children}
         </Link>
     );
-});
+};
 
 const PortTooltip = ({ flow, resource, resourceName, supportsActive }) => {
     const [friendly] = useJSONSetting(FRIENDLY_PARAMETERS, false);
@@ -524,7 +523,7 @@ const MatrixDot = ({
 };
 
 // useState for this menu on the matrix re-renders every cell when it opens
-const ConnectionsLegMenu = forwardRef(({ onSelectLeg }, ref) => {
+const ConnectionsLegMenu = ({ onSelectLeg, ref }) => {
     const [menu, setMenu] = useState(null);
 
     useImperativeHandle(ref, () => ({
@@ -567,7 +566,7 @@ const ConnectionsLegMenu = forwardRef(({ onSelectLeg }, ref) => {
                 ))}
         </Menu>
     );
-});
+};
 
 const ConnectionsMatrix = ({
     autoSort,

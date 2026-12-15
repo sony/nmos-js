@@ -1,9 +1,8 @@
-import { forwardRef } from 'react';
 import { Tab, Tooltip } from '@mui/material';
 
 // a disabled tab does not fire the mouse events a tooltip needs, so when
 // there is a hint to show, anchor it on a wrapper around the tab
-const HintedTab = forwardRef(({ hint, ...props }, ref) =>
+const HintedTab = ({ hint, ref, ...props }) =>
     hint ? (
         <Tooltip arrow title={hint}>
             <span style={{ display: 'inline-flex' }}>
@@ -12,7 +11,6 @@ const HintedTab = forwardRef(({ hint, ...props }, ref) =>
         </Tooltip>
     ) : (
         <Tab {...props} ref={ref} />
-    )
-);
+    );
 
 export default HintedTab;

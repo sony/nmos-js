@@ -1,4 +1,4 @@
-import React, { forwardRef, useImperativeHandle, useState } from 'react';
+import React, { useImperativeHandle, useState } from 'react';
 import { Tooltip } from '@mui/material';
 import { alpha, decomposeColor } from '@mui/material/styles';
 
@@ -138,40 +138,42 @@ export const matrixButtonStyle = theme => {
     };
 };
 
-const MatrixButton = forwardRef(
-    ({ checked, constraintWarning, showOnHover, ...props }, ref) => {
-        const warningClass = checked
-            ? MATRIX_BUTTON_CLASSES.constraintWarning
-            : MATRIX_BUTTON_CLASSES.constraintWarningUnchecked;
-        return (
-            <button
-                className={[
-                    MATRIX_BUTTON_CLASSES.root,
-                    checked
-                        ? MATRIX_BUTTON_CLASSES.checked
-                        : MATRIX_BUTTON_CLASSES.unchecked,
-                    constraintWarning && warningClass,
-                    showOnHover && MATRIX_BUTTON_CLASSES.showOnHover,
-                ]
-                    .filter(Boolean)
-                    .join(' ')}
-                aria-pressed={Boolean(checked)}
-                ref={ref}
-                type="button"
-                {...props}
-            />
-        );
-    }
-);
-
-MatrixButton.displayName = 'MatrixButton';
+const MatrixButton = ({
+    checked,
+    constraintWarning,
+    showOnHover,
+    ref,
+    ...props
+}) => {
+    const warningClass = checked
+        ? MATRIX_BUTTON_CLASSES.constraintWarning
+        : MATRIX_BUTTON_CLASSES.constraintWarningUnchecked;
+    return (
+        <button
+            className={[
+                MATRIX_BUTTON_CLASSES.root,
+                checked
+                    ? MATRIX_BUTTON_CLASSES.checked
+                    : MATRIX_BUTTON_CLASSES.unchecked,
+                constraintWarning && warningClass,
+                showOnHover && MATRIX_BUTTON_CLASSES.showOnHover,
+            ]
+                .filter(Boolean)
+                .join(' ')}
+            aria-pressed={Boolean(checked)}
+            ref={ref}
+            type="button"
+            {...props}
+        />
+    );
+};
 
 export default MatrixButton;
 
 // a Tooltip around each of tens of thousands of cells is as costly as the
 // button was, and hover state on a cell re-renders the matrix around it, so
 // a matrix has one of these beside its table and the cells open it
-export const MatrixCellTip = forwardRef(({ disabled }, ref) => {
+export const MatrixCellTip = ({ disabled, ref }) => {
     const [tip, setTip] = useState(null);
 
     useImperativeHandle(ref, () => ({
@@ -195,6 +197,4 @@ export const MatrixCellTip = forwardRef(({ disabled }, ref) => {
             <span />
         </Tooltip>
     );
-});
-
-MatrixCellTip.displayName = 'MatrixCellTip';
+};

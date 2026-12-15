@@ -1,5 +1,4 @@
 import React, { Children, cloneElement, isValidElement } from 'react';
-import PropTypes from 'prop-types';
 import { Card, CardContent, Grid } from '@mui/material';
 import { useArrayInput, useSourceContext } from 'react-admin';
 
@@ -38,10 +37,6 @@ export const CardFormIterator = ({ children }) => {
             ))}
         </Grid>
     );
-};
-
-CardFormIterator.propTypes = {
-    children: PropTypes.node,
 };
 
 export default CardFormIterator;

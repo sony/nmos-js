@@ -24,6 +24,7 @@ const LoginButton = props => {
             color="inherit"
             size="small"
             style={{ textTransform: 'none' }}
+            name="login"
             {...props}
             onClick={handleClick}
         >

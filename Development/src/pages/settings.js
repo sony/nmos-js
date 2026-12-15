@@ -317,6 +317,7 @@ const Settings = () => {
                                     >
                                         <FormControlLabel
                                             label="Authorization"
+                                            name="useauth"
                                             control={
                                                 <Switch
                                                     checked={useAuth}
@@ -345,6 +346,7 @@ const Settings = () => {
                                             disabledSetting(CLIENT_ID)
                                         }
                                         helperText="Used by the Authentication Server to uniquely identify this client"
+                                        name="clientid"
                                     />
                                 </StyledListItem>
                             )}
@@ -365,6 +367,7 @@ const Settings = () => {
                                             "Authentication Server's well known endpoint",
                                             AUTH_API
                                         )}
+                                        name="authapi"
                                     />
                                 </StyledListItem>
                             )}

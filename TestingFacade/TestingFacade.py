@@ -146,6 +146,14 @@ def execute_test():
         if metadata and metadata.get('test_class'):
             try:
                 select_test_class(metadata['test_class'])
+                TEST_CLASS.query_api_url = metadata.get('query_api_url')
+                if TEST_CLASS.query_api_url:
+                    print(' * Using Query API ' + TEST_CLASS.query_api_url)
+                else:
+                    print(' * ERROR: No query_api_url in the pre-tests metadata, so nmos-js cannot be pointed at the mock Registry')
+                TEST_CLASS.auth_server_url = metadata.get('auth_server_url')
+                if TEST_CLASS.auth_server_url:
+                    print(' * Using Authorization Server ' + TEST_CLASS.auth_server_url)
             except ValueError as error:
                 print(' * ERROR: ' + str(error))
         dataStore.setAnswer(None)

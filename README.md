@@ -8,6 +8,7 @@ This repository contains a client implementation of the [AMWA Networked Media Op
 - [AMWA IS-04 NMOS Discovery and Registration Specification](https://specs.amwa.tv/is-04/)
 - [AMWA IS-05 NMOS Device Connection Management Specification](https://specs.amwa.tv/is-05/)
 - [AMWA IS-08 NMOS Audio Channel Mapping Specification](https://specs.amwa.tv/is-08/)
+- [AMWA IS-13 NMOS Annotation Specification](https://specs.amwa.tv/is-13/)
 - [AMWA BCP-004-01 NMOS Receiver Capabilities](https://specs.amwa.tv/bcp-004-01/)
 - [AMWA BCP-007-03 NMOS Support for MXL](https://specs.amwa.tv/bcp-007-03/)
 

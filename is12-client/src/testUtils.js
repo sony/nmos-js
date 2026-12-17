@@ -235,9 +235,17 @@ export const installFakeDevice = ({connects = true} = {}) => {
     class FakeDeviceSocket {
         constructor(url) {
             this.url = url;
-            this.closed = false;
+            this.readyState = FakeDeviceSocket.CONNECTING;
             device.sockets.push(this);
-            setTimeout(() => (connects ? this.onopen() : this.onerror(new Event('error'))));
+            setTimeout(() => {
+                if (this.readyState !== FakeDeviceSocket.CONNECTING) return;
+                if (connects) {
+                    this.readyState = FakeDeviceSocket.OPEN;
+                    this.onopen();
+                } else {
+                    this.onerror(new Event('error'));
+                }
+            });
         }
 
         send(data) {
@@ -246,18 +254,20 @@ export const installFakeDevice = ({connects = true} = {}) => {
 
         reply(message) {
             setTimeout(() => {
-                if (!this.closed) this.onmessage({data: JSON.stringify(message)});
+                if (this.readyState === FakeDeviceSocket.OPEN) this.onmessage({data: JSON.stringify(message)});
             });
         }
 
         close() {
-            if (this.closed) return;
-            this.closed = true;
+            if (this.readyState === FakeDeviceSocket.CLOSED) return;
+            this.readyState = FakeDeviceSocket.CLOSED;
             setTimeout(() => this.onclose?.());
         }
     }
-    FakeDeviceSocket.prototype.CLOSING = 2;
-    FakeDeviceSocket.prototype.CLOSED = 3;
+    ['CONNECTING', 'OPEN', 'CLOSING', 'CLOSED'].forEach((state, value) => {
+        FakeDeviceSocket[state] = value;
+        FakeDeviceSocket.prototype[state] = value;
+    });
 
     window.WebSocket = FakeDeviceSocket;
     return device;

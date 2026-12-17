@@ -1,9 +1,9 @@
+import {waitFor} from '@testing-library/react';
 import DataProvider from './DataProvider';
 import {METHOD_IDS, MSGTYPES} from '../global/IS12CommandTemplates';
 import {NcMethodStatus} from '../global/Types';
-import {DEVICE_URL, installFakeDevice} from '../testUtils';
+import {DEVICE_URL, GAIN_OID, installFakeDevice} from '../testUtils';
 
-const GAIN_OID = 20;
 const GAIN = {level: 3, index: 1};
 const RANGE = {level: 3, index: 3};
 const PRESET_NAMES = {level: 3, index: 4};
@@ -29,9 +29,6 @@ const loadDataProvider = () => new Promise(resolve => {
         if (loadState === 'false') resolve({dataProvider, loadStates});
     }, () => {}, false);
 });
-
-const waitForDevice = () => new Promise(resolve => setTimeout(resolve));
-
 test('fetches the value of every property and the parameters of every method', async () => {
     const {dataProvider} = await loadDataProvider();
 
@@ -81,12 +78,11 @@ test('subscribes to every object and updates a value when the device notifies a 
 
     dataProvider.startProvider({[GAIN_OID]: {'3.1': setGain}}, setActive);
     device.notify(GAIN_OID, GAIN, 9);
-    await waitForDevice();
 
+    await waitFor(() => expect(setGain).toHaveBeenCalledWith(9));
     expect(setActive).toHaveBeenCalledWith(true);
     expect(device.receivedMessages.find(message => message.messageType === MSGTYPES.Subscription).subscriptions)
         .toEqual([4, 10, 11, 20, 30, 31]);
-    expect(setGain).toHaveBeenCalledWith(9);
     expect(dataProvider.getPropertyMap()[GAIN_OID].ValueHolderMap['3.1'].value).toBe(9);
 });
 
@@ -114,7 +110,7 @@ test('alerts OK for a method that returns no value', async () => {
 });
 
 test('reports a method that fails on the device as a failure', async () => {
-    device.methodResults['20.3.1'] = {status: NcMethodStatus.DeviceError, errorMessage: 'Reset failed'};
+    device.methodResults[`${GAIN_OID}.3.1`] = {status: NcMethodStatus.DeviceError, errorMessage: 'Reset failed'};
     const {dataProvider} = await loadDataProvider();
 
     const result = await dataProvider.invokeMethod(GAIN_OID, RESET);
@@ -127,7 +123,6 @@ test('reports that the websocket closed when the device closes it', async () => 
     const {loadStates} = await loadDataProvider();
 
     device.closeConnections();
-    await waitForDevice();
 
-    expect(loadStates.at(-1)).toBe('Websocket has closed unexpectedly... Please refresh or select a different node');
+    await waitFor(() => expect(loadStates.at(-1)).toBe('Websocket has closed unexpectedly... Please refresh or select a different node'));
 });

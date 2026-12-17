@@ -8,14 +8,10 @@ import {DEVICE_URL} from '../testUtils';
 // index.js renders the app as soon as it is imported
 jest.mock('../index.js', () => ({DeviceContext: jest.requireActual('react').createContext({})}));
 
-const clearCookies = () => {
+beforeEach(() => {
     document.cookie.split(';').filter(Boolean).forEach(cookie => {
         document.cookie = `${cookie.split('=')[0].trim()}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
     });
-};
-
-beforeEach(() => {
-    clearCookies();
     window.alert = jest.fn();
 });
 

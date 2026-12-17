@@ -1,10 +1,7 @@
 import {fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import NCAController from './NCAController';
 import {METHOD_IDS} from '../global/IS12CommandTemplates';
-import {DEVICE_URL, installFakeDevice} from '../testUtils';
-
-const GAIN_OID = 20;
-const RECEIVER_MONITOR_OID = 11;
+import {DEVICE_URL, GAIN_OID, installFakeDevice, RECEIVER_MONITOR_OID} from '../testUtils';
 
 let device;
 
@@ -221,7 +218,7 @@ test('edits the settings of a status monitor', async () => {
     const autoReset = within(receiversCard).getByLabelText('autoResetCountersAndMessages');
     fireEvent.click(autoReset);
 
-    expect(setArguments(RECEIVER_MONITOR_OID)).toEqual([{id: {level: 4, index: 13}, value: true}]);
+    expect(setArguments(RECEIVER_MONITOR_OID)).toEqual([{id: {level: 4, index: 14}, value: true}]);
     await waitFor(() => expect(autoReset.checked).toBe(true));
 });
 

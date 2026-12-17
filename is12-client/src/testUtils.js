@@ -3,6 +3,9 @@ import {NcDatatypeType, NcMethodStatus} from './global/Types';
 
 export const DEVICE_URL = 'ws://127.0.0.1:7002/x-nmos/ncp/v1.0';
 
+export const GAIN_OID = 20;
+export const RECEIVER_MONITOR_OID = 11;
+
 const CLASS_MANAGER_OID = 3;
 
 const primitive = name => ({name, type: NcDatatypeType.NcPrimitive, description: '', constraints: null});
@@ -89,7 +92,7 @@ const classDescriptors = {
         property(4, 4, 'connectionStatus', 'NcOverallStatus', 'Connection status', {isReadOnly: true}),
         property(4, 5, 'connectionStatusMessage', 'NcString', 'Connection status message', {isReadOnly: true}),
         property(4, 6, 'connectionStatusTransitionCounter', 'NcUint64', 'Connection status transition counter', {isReadOnly: true}),
-        property(4, 13, 'autoResetCountersAndMessages', 'NcBoolean', 'Auto reset counters and messages'),
+        property(4, 14, 'autoResetCountersAndMessages', 'NcBoolean', 'Auto reset counters and messages'),
     ], methods: [
         method(4, 1, 'GetLostPacketCounters', 'Gets the lost packet counters'),
         method(4, 2, 'GetLatePacketCounters', 'Gets the late packet counters'),
@@ -106,10 +109,10 @@ const membersByBlock = {
         member(CLASS_MANAGER_OID, 1, 'ClassManager', [1, 3, 2], 'Class manager'),
         member(4, 1, 'DeviceManager', [1, 3, 1], 'Device manager', 'Test device'),
         member(10, 1, 'Receivers', [1, 1], 'Receivers block'),
-        member(20, 1, 'Gain', [1, 2, 0, 1], 'Input gain', 'Main gain'),
+        member(GAIN_OID, 1, 'Gain', [1, 2, 0, 1], 'Input gain', 'Main gain'),
         member(30, 1, 'Outputs', [1, 1], 'Outputs block'),
     ],
-    10: [member(11, 10, 'ReceiverMonitor', [1, 2, 2, 1], 'Monitors receiver 1', 'Receiver 1')],
+    10: [member(RECEIVER_MONITOR_OID, 10, 'ReceiverMonitor', [1, 2, 2, 1], 'Monitors receiver 1', 'Receiver 1')],
     30: [member(31, 30, 'OutputGain', [1, 2, 0, 1], 'Output gain', 'Output gain')],
 };
 
@@ -120,22 +123,22 @@ const objectValues = {
     [CLASS_MANAGER_OID]: {'1.6': '', '3.2': datatypeDescriptors},
     4: {'1.6': 'Test device', '3.1': 'v1.0', '3.4': 'SN-0001', '3.7': 'http://example.com/manual'},
     10: {'1.6': '', '2.1': true},
-    11: {
+    [RECEIVER_MONITOR_OID]: {
         '1.6': 'Receiver 1', '3.1': 2, '3.2': 'One link is down', '3.3': 5,
         '4.1': 2, '4.2': 'Link 2 has no carrier', '4.3': 4,
-        '4.4': 1, '4.5': '', '4.6': 0, '4.13': false,
+        '4.4': 1, '4.5': '', '4.6': 0, '4.14': false,
     },
-    20: {'1.6': 'Main gain', ...gainValues},
+    [GAIN_OID]: {'1.6': 'Main gain', ...gainValues},
     30: {'1.6': '', '2.1': true},
     31: {'1.6': 'Output gain', ...gainValues},
 };
 
 const methodResults = {
-    '20.3.1': {status: NcMethodStatus.OK},
-    '20.3.2': {status: NcMethodStatus.OK, value: 'Gain set'},
-    '11.4.1': {status: NcMethodStatus.OK, value: [{name: 'Lost packets', value: 3, description: 'Since the last reset'}]},
-    '11.4.2': {status: NcMethodStatus.OK, value: [{name: 'Late packets', value: 0}]},
-    '11.4.3': {status: NcMethodStatus.OK},
+    [`${GAIN_OID}.3.1`]: {status: NcMethodStatus.OK},
+    [`${GAIN_OID}.3.2`]: {status: NcMethodStatus.OK, value: 'Gain set'},
+    [`${RECEIVER_MONITOR_OID}.4.1`]: {status: NcMethodStatus.OK, value: [{name: 'Lost packets', value: 3, description: 'Since the last reset'}]},
+    [`${RECEIVER_MONITOR_OID}.4.2`]: {status: NcMethodStatus.OK, value: [{name: 'Late packets', value: 0}]},
+    [`${RECEIVER_MONITOR_OID}.4.3`]: {status: NcMethodStatus.OK},
 };
 
 const elementKey = ({level, index}) => `${level}.${index}`;

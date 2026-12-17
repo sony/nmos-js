@@ -1,7 +1,8 @@
+import {waitFor} from '@testing-library/react';
 import {NCAConnection} from './ConnectionHandler';
 import {getPropertyValue, invokeMethod, MSGTYPES, PROPERTY_IDS} from '../global/IS12CommandTemplates';
 import {NcMethodStatus} from '../global/Types';
-import {DEVICE_URL, installFakeDevice} from '../testUtils';
+import {DEVICE_URL, GAIN_OID, installFakeDevice} from '../testUtils';
 
 let device;
 
@@ -65,10 +66,10 @@ test('returns the error result of a failed command', async () => {
 
 test('alerts the message of a parameter error', async () => {
     window.alert = jest.fn();
-    device.methodResults['20.3.2'] = {status: NcMethodStatus.ParameterError, errorMessage: 'Gain is out of range'};
+    device.methodResults[`${GAIN_OID}.3.2`] = {status: NcMethodStatus.ParameterError, errorMessage: 'Gain is out of range'};
     const connection = await connect();
 
-    await connection.sendMessage(invokeMethod(20, {level: 3, index: 2}, {gain: 99}));
+    await connection.sendMessage(invokeMethod(GAIN_OID, {level: 3, index: 2}, {gain: 99}));
 
     expect(window.alert).toHaveBeenCalledWith('Gain is out of range');
 });
@@ -77,12 +78,11 @@ test('passes notifications from the device to the notification callback', async 
     const onNotification = jest.fn();
     await connect({onNotification});
 
-    device.notify(20, {level: 3, index: 1}, 9);
+    device.notify(GAIN_OID, {level: 3, index: 1}, 9);
 
-    await new Promise(resolve => setTimeout(resolve));
-    expect(onNotification).toHaveBeenCalledWith([
-        expect.objectContaining({oid: 20, eventData: expect.objectContaining({propertyId: {level: 3, index: 1}, value: 9})}),
-    ]);
+    await waitFor(() => expect(onNotification).toHaveBeenCalledWith([
+        expect.objectContaining({oid: GAIN_OID, eventData: expect.objectContaining({propertyId: {level: 3, index: 1}, value: 9})}),
+    ]));
 });
 
 test('resolves a subscription with the oids the device subscribed to', async () => {
@@ -99,8 +99,7 @@ test('calls the close callback when the device closes the websocket', async () =
 
     device.closeConnections();
 
-    await new Promise(resolve => setTimeout(resolve));
-    expect(onClose).toHaveBeenCalled();
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
 });
 
 test('gives up on a command after a second without a response', async () => {

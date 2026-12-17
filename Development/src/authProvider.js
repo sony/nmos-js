@@ -38,7 +38,7 @@ const getAuthSettings = () => {
     // more to add here...
     const client_id = authClientId();
     const server_metadata_endpoint = apiUrl(AUTH_API);
-    const redirect_uri = 'http://localhost:3000/login';
+    const redirect_uri = new URL('login', window.location.href).href;
     const scope = 'query connection channelmapping annotation openid';
     return {
         client_id,
@@ -413,7 +413,7 @@ const checkForAuthenticationCodeFlow = () => {
         );
 
         // get rid of parameters in address bar
-        window.history.replaceState({}, document.title, '/#/');
+        window.history.replaceState({}, document.title, './#/');
 
         return authCodeToToken(state, code, code_verifier)
             .then(bearer_token => {

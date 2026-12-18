@@ -8,6 +8,7 @@ This repository contains a client implementation of the [AMWA Networked Media Op
 - [AMWA IS-04 NMOS Discovery and Registration Specification](https://specs.amwa.tv/is-04/)
 - [AMWA IS-05 NMOS Device Connection Management Specification](https://specs.amwa.tv/is-05/)
 - [AMWA IS-08 NMOS Audio Channel Mapping Specification](https://specs.amwa.tv/is-08/)
+- [AMWA IS-13 NMOS Annotation Specification](https://specs.amwa.tv/is-13/)
 - [AMWA BCP-004-01 NMOS Receiver Capabilities](https://specs.amwa.tv/bcp-004-01/)
 - [AMWA BCP-007-03 NMOS Support for MXL](https://specs.amwa.tv/bcp-007-03/)
 
@@ -57,14 +58,17 @@ The [AMWA NMOS API Testing Tool](https://github.com/AMWA-TV/nmos-testing) contro
 **Test Suite/Status:**
 [![IS-04-04][IS-04-04-badge]][IS-04-04-sheet]
 [![IS-05-03][IS-05-03-badge]][IS-05-03-sheet]
+[![IS-13-02][IS-13-02-badge]][IS-13-02-sheet]
 [![BCP-007-03-02][BCP-007-03-02-badge]][BCP-007-03-02-sheet]
 
 [IS-04-04-badge]: https://raw.githubusercontent.com/sony/nmos-js/badges/IS-04-04.svg
 [IS-05-03-badge]: https://raw.githubusercontent.com/sony/nmos-js/badges/IS-05-03.svg
+[IS-13-02-badge]: https://raw.githubusercontent.com/sony/nmos-js/badges/IS-13-02.svg
 [BCP-007-03-02-badge]: https://raw.githubusercontent.com/sony/nmos-js/badges/BCP-007-03-02.svg
 
 [IS-04-04-sheet]: https://docs.google.com/spreadsheets/d/1104JkWwsOp8ql4x0qc-I7nGZqD7mCSBJ__aUIw5AFfw/edit?gid=1975955785
 [IS-05-03-sheet]: https://docs.google.com/spreadsheets/d/1104JkWwsOp8ql4x0qc-I7nGZqD7mCSBJ__aUIw5AFfw/edit?gid=946113228
+[IS-13-02-sheet]: https://docs.google.com/spreadsheets/d/1104JkWwsOp8ql4x0qc-I7nGZqD7mCSBJ__aUIw5AFfw/edit?gid=1914650193
 [BCP-007-03-02-sheet]: https://docs.google.com/spreadsheets/d/1104JkWwsOp8ql4x0qc-I7nGZqD7mCSBJ__aUIw5AFfw/edit?gid=567974958
 
 ### Recent Activity

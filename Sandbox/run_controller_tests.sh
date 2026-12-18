@@ -23,6 +23,7 @@ cd -
 
 expected_disabled_IS_04_04=1
 expected_disabled_IS_05_03=0
+expected_disabled_IS_13_02=0
 expected_disabled_BCP_007_03_02=0
 
 
@@ -77,6 +78,8 @@ function do_run_test() {
 do_run_test IS-04-04 $expected_disabled_IS_04_04 --host "${host}" null --port 5001 0 --version v1.0 v1.3
 
 do_run_test IS-05-03 $expected_disabled_IS_05_03 --host "${host}" null null --port 5001 0 0 --version v1.0 v1.3 v1.1
+
+do_run_test IS-13-02 $expected_disabled_IS_13_02 --host "${host}" null null --port 5001 0 0 --version v1.0 v1.3 v1.0
 
 do_run_test BCP-007-03-02 $expected_disabled_BCP_007_03_02 --host "${host}" null null --port 5001 0 0 --version v1.0 v1.3 v1.2
 

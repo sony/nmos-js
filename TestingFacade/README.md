@@ -22,6 +22,7 @@ To confirm the facade is listening, open `http://127.0.0.1:5001/x-nmos/testquest
 Currently supported controller test classes are:
     - IS0404Test  
     - IS0503Test  
+    - IS1302Test  
     - BCP0070302Test  
 
 7. On your NMOS Testing instance enter the IP address and Port where the Automated Testing Facade is running

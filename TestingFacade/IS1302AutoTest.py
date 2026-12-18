@@ -2,7 +2,6 @@ from selenium.common.exceptions import (ElementClickInterceptedException, StaleE
                                         TimeoutException)
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
-from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 from GenericAutoTest import GenericAutoTest
 
@@ -53,8 +52,8 @@ class IS1302AutoTest(GenericAutoTest):
         return self.driver.find_element(
             By.XPATH, "//*[@aria-label='Reset {}']/ancestor::tr/td[2]".format(name)).text
 
-    def label_is(self, label):
-        return self.field_text('label') == label
+    def field_is(self, name, value):
+        return self.field_text(name) == value
 
     def shown_answer(self, answers, reset_button, read_value):
         """
@@ -80,7 +79,7 @@ class IS1302AutoTest(GenericAutoTest):
         for answer in answers:
             self.show('senders', answer['resource']['id'])
             try:
-                self.wait_for(EC.presence_of_element_located((By.CSS_SELECTOR, "[aria-label='Edit label']")), 5)
+                self.wait_for(lambda driver: self.button('Edit label'), 5)
                 actual_answers.append(answer['answer_id'])
             except TimeoutException:
                 pass
@@ -100,7 +99,7 @@ class IS1302AutoTest(GenericAutoTest):
         self.replace_text(self.driver.find_element(By.CSS_SELECTOR, '.ra-field-label input'), sender['label'])
         self.click_button('Save label')
         # The editor closes once the Annotation API has accepted the change
-        self.wait_for(lambda driver: self.label_is(sender['label']))
+        self.wait_for(lambda driver: self.field_is('label', sender['label']))
 
     def test_03(self, answers, metadata):
         """
@@ -129,7 +128,7 @@ class IS1302AutoTest(GenericAutoTest):
         sender = metadata['sender']
         self.show('senders', sender['id'])
         self.click_button('Reset label')
-        self.wait_for(lambda driver: self.label_is(sender['label']))
+        self.wait_for(lambda driver: self.field_is('label', sender['label']))
 
     def test_04_1(self, answers, metadata):
         """
@@ -166,7 +165,7 @@ class IS1302AutoTest(GenericAutoTest):
         self.show('senders', sender['id'])
         for i in range(1, 20):
             try:
-                self.wait_for(lambda driver: self.label_is(sender['label']), 2)
+                self.wait_for(lambda driver: self.field_is('label', sender['label']), 2)
                 break
             except TimeoutException:
                 self.driver.refresh()
@@ -185,7 +184,7 @@ class IS1302AutoTest(GenericAutoTest):
             self.driver.find_element(By.CSS_SELECTOR, '.ra-field-description input'), receiver['description'])
         self.click_button('Save description')
         # The editor closes once the Annotation API has accepted the change
-        self.wait_for(lambda driver: self.field_text('description') == receiver['description'])
+        self.wait_for(lambda driver: self.field_is('description', receiver['description']))
 
     def test_07(self, answers, metadata):
         """
@@ -226,7 +225,7 @@ class IS1302AutoTest(GenericAutoTest):
         receiver = metadata['receiver']
         self.show('receivers', receiver['id'])
         self.click_button('Reset description')
-        self.wait_for(lambda driver: self.field_text('description') == receiver['description'])
+        self.wait_for(lambda driver: self.field_is('description', receiver['description']))
 
     def test_08_1(self, answers, metadata):
         """
